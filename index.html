@@ -1,0 +1,3507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d9488" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NutriTrack">
+  <title>NutriTrack</title>
+  <link rel="manifest" id="pwa-manifest">
+  <script>
+    // Aplicar el tema guardado inmediatamente antes del primer pintado para evitar destellos visuales
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('nutritrack_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', '#111827');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-elevated: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-soft: #ccfbf1;
+      --primary-text: #0f766e;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      /* Paleta cromática armoniosa para macros */
+      --cal-color: #10b981;
+      --cal-soft: #d1fae5;
+      --pro-color: #6366f1;
+      --pro-soft: #e0e7ff;
+      --car-color: #f59e0b;
+      --car-soft: #fef3c7;
+      --fat-color: #f43f5e;
+      --fat-soft: #ffe4e6;
+      --over-color: #e11d48;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --glass-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    html.dark {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --surface-elevated: #162032;
+      --border: #263244;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #5eead4;
+      --danger: #fb7185;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --cal-color: #34d399;
+      --cal-soft: rgba(52, 211, 153, 0.16);
+      --pro-color: #818cf8;
+      --pro-soft: rgba(129, 140, 248, 0.16);
+      --car-color: #fbbf24;
+      --car-soft: rgba(251, 191, 36, 0.16);
+      --fat-color: #fb7185;
+      --fat-soft: rgba(251, 113, 133, 0.16);
+      --over-color: #fb7185;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --glass-bg: rgba(17, 24, 39, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 15px;
+      padding-bottom: 84px;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Cabecera superior moderna */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cal-color), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.3);
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .header-btn.icon-only {
+      width: 38px;
+      padding: 0;
+    }
+
+    .header-btn:active {
+      transform: scale(0.96);
+    }
+
+    .header-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view {
+      display: none;
+      animation: viewFade 0.16s ease-out;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0.65; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tarjetas y bloques */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .section-header {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 4px 2px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Selector de fecha nutricional en Inicio */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .date-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+
+    .date-btn:active {
+      transform: scale(0.94);
+    }
+
+    .date-info {
+      text-align: center;
+      cursor: pointer;
+      padding: 2px 8px;
+    }
+
+    .date-label {
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: capitalize;
+    }
+
+    .date-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Rejilla de 4 indicadores circulares modernos */
+    .rings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin-bottom: 8px;
+    }
+
+    .ring-svg {
+      width: 100px;
+      height: 100px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--surface-alt);
+      stroke-width: 8.5;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke-width: 8.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      padding: 8px;
+    }
+
+    .ring-val {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .ring-target {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .ring-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .macro-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .ring-over-badge {
+      font-size: 11px;
+      background: var(--danger-soft);
+      color: var(--over-color);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    /* Peso simple en Inicio */
+    .weight-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .weight-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weight-icon-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Botones y formularios */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      min-height: 45px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 13px;
+      min-height: 34px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="datetime-local"],
+    select {
+      width: 100%;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 15px;
+      min-height: 44px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Listas de elementos y tarjetas de comidas */
+    .list-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease;
+    }
+
+    .list-item.clickable {
+      cursor: pointer;
+    }
+
+    .list-item.clickable:active {
+      transform: scale(0.99);
+    }
+
+    .list-item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meal-header-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .time-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .kcal-pill {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cal-color);
+    }
+
+    .list-item-title {
+      font-weight: 700;
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .list-item-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .macro-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .macro-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .macro-pill.pro { background: var(--pro-soft); color: var(--pro-color); }
+    .macro-pill.car { background: var(--car-soft); color: var(--car-color); }
+    .macro-pill.fat { background: var(--fat-soft); color: var(--fat-color); }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      vertical-align: middle;
+      margin-left: 5px;
+    }
+
+    /* Fila de selección en comida / receta */
+    .entry-row {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+
+    .entry-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .entry-row-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .entry-row-controls input[type="number"],
+    .entry-row-controls input[type="text"].num-input {
+      width: 96px;
+      text-align: right;
+      font-weight: 700;
+      background: var(--surface);
+    }
+
+    .mult-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding-left: 9px;
+      min-height: 44px;
+    }
+
+    .mult-group:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .mult-prefix {
+      font-weight: 800;
+      color: var(--primary-text);
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .mult-group input {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      width: 66px !important;
+      padding: 8px 8px 8px 4px !important;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .search-results {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-option {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-option:last-child {
+      border-bottom: none;
+    }
+
+    .search-option:active {
+      background: var(--primary-soft);
+    }
+
+    /* Barra de navegación inferior fija moderna */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 66px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-icon-wrap {
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background: var(--primary-soft);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Filtros de estadísticas */
+    .filter-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Gráficos SVG */
+    .chart-box {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 175px;
+      display: block;
+    }
+
+    /* Modal propio (reemplaza alert y confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Aviso flotante ligero */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .notice-box {
+      background: var(--warn-soft);
+      color: var(--text);
+      border: 1px solid var(--warn);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 13px;
+      margin-bottom: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA SUPERIOR -->
+  <header>
+    <div class="brand-wrap">
+      <div class="brand-dot" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20v-6M6 20V10M18 20V4"></path>
+        </svg>
+      </div>
+      <div class="brand">NutriTrack</div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="header-btn icon-only" id="btn-quick-theme" onclick="toggleQuickTheme()" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro">
+        <svg id="icon-theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="icon-theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+      <button type="button" class="header-btn" id="btn-nav-settings" onclick="navigateTo('settings')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- ==========================================
+         1. PANTALLA PRINCIPAL (INICIO)
+         ========================================== -->
+    <section id="view-home" class="view active">
+      <div class="date-bar">
+        <button type="button" class="date-btn" onclick="shiftHomeDate(-1)" aria-label="Día anterior">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="date-info" onclick="resetHomeDateToToday()" title="Volver a hoy">
+          <div class="date-label" id="home-date-label">Hoy</div>
+          <div class="date-sub" id="home-date-sub">Día nutricional (corte 04:00)</div>
+        </div>
+        <button type="button" class="date-btn" onclick="shiftHomeDate(1)" aria-label="Día siguiente">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <!-- 4 indicadores circulares SVG -->
+      <div class="rings-grid" id="home-rings"></div>
+
+      <!-- Peso actual sencillo -->
+      <div class="weight-strip">
+        <div class="weight-strip-left">
+          <div class="weight-icon-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M12 7a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z"></path><line x1="12" y1="11" x2="14" y2="8"></line></svg>
+          </div>
+          <span id="home-weight-text">Peso: Sin registrar</span>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="navigateTo('weight')">Registrar</button>
+      </div>
+
+      <!-- Dos acciones principales -->
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" onclick="openMealEditor(null)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Nueva comida</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="openFoodEditor(null, true)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Nuevo alimento</span>
+        </button>
+      </div>
+
+      <!-- Lista de comidas del día nutricional (más recientes primero) -->
+      <div class="section-header">
+        <span>Comidas del día</span>
+        <span class="muted" id="home-meals-count">0 comidas</span>
+      </div>
+      <div id="home-meals-list"></div>
+    </section>
+
+    <!-- ==========================================
+         2. REGISTRO Y EDICIÓN DE COMIDAS
+         ========================================== -->
+    <section id="view-meal-editor" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span id="meal-editor-title">Nueva comida</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('home')">Cancelar</button>
+        </div>
+
+        <!-- Buscador rápido con foco automático -->
+        <div class="form-group">
+          <label for="meal-search-input">Buscar alimento o receta</label>
+          <input type="text" id="meal-search-input" placeholder="Escribe para buscar..." autocomplete="off" oninput="renderMealSearchResults()">
+          <div id="meal-search-results" class="search-results" style="display:none;"></div>
+        </div>
+
+        <!-- Elementos añadidos a la comida -->
+        <div class="form-group">
+          <label>Elementos de la comida</label>
+          <div id="meal-items-container"></div>
+        </div>
+
+        <!-- Fecha y hora manual -->
+        <div class="form-group">
+          <label for="meal-datetime-input">Fecha y hora de la comida</label>
+          <input type="datetime-local" id="meal-datetime-input" onchange="updateMealNutritionalDayPreview()">
+          <div class="muted" id="meal-nutritional-day-preview" style="margin-top:4px;"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" onclick="saveCurrentMeal()">Guardar comida</button>
+
+        <div id="meal-delete-wrapper" style="margin-top:10px; display:none;">
+          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentMeal()">Eliminar comida completa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. CATÁLOGO DE ALIMENTOS
+         ========================================== -->
+    <section id="view-foods" class="view">
+      <div class="card-title">
+        <span>Catálogo de alimentos</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openFoodEditor(null, false)">+ Nuevo alimento</button>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="foods-search-input" placeholder="Buscar alimento por nombre..." autocomplete="off" oninput="renderFoodsList()">
+      </div>
+
+      <div id="foods-list"></div>
+    </section>
+
+    <!-- Editor de Alimento -->
+    <section id="view-food-editor" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span id="food-editor-title">Nuevo alimento</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelFoodEditor()">Cancelar</button>
+        </div>
+
+        <div class="form-group">
+          <label for="food-name">Nombre del alimento *</label>
+          <input type="text" id="food-name" placeholder="Ej. Arroz blanco" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="food-unit">Unidad de referencia *</label>
+          <select id="food-unit" onchange="updateFoodUnitLabels()">
+            <option value="g">Gramos (g) — valores por cada 100 g</option>
+            <option value="ml">Mililitros (ml) — valores por cada 100 ml</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="food-cal" id="lbl-food-cal">Calorías (kcal / 100 g) *</label>
+            <input type="text" id="food-cal" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="food-pro" id="lbl-food-pro">Proteínas (g / 100 g) *</label>
+            <input type="text" id="food-pro" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="food-car" id="lbl-food-car">Carbohidratos (g / 100 g) *</label>
+            <input type="text" id="food-car" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="food-fat" id="lbl-food-fat">Grasas (g / 100 g) *</label>
+            <input type="text" id="food-fat" inputmode="decimal" placeholder="0">
+          </div>
+        </div>
+
+        <!-- Porciones habituales opcionales (precompletadas con "Ración") -->
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin:0;">Porciones habituales (opcional)</label>
+            <button type="button" class="btn btn-soft btn-sm" onclick="addFoodPortionRow('Ración', '')">+ Añadir porción</button>
+          </div>
+          <div id="food-portions-container"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" onclick="saveFood()">Guardar alimento</button>
+
+        <div id="food-delete-wrapper" style="margin-top:10px; display:none;">
+          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentFood()">Eliminar alimento</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         4. PLATOS COMPUESTOS Y RECETAS
+         ========================================== -->
+    <section id="view-recipes" class="view">
+      <div class="card-title">
+        <span>Platos compuestos y recetas</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openRecipeEditor(null)">+ Nueva receta</button>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="recipes-search-input" placeholder="Buscar receta..." autocomplete="off" oninput="renderRecipesList()">
+      </div>
+
+      <div id="recipes-list"></div>
+    </section>
+
+    <!-- Editor de Receta -->
+    <section id="view-recipe-editor" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span id="recipe-editor-title">Nueva receta</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('recipes')">Cancelar</button>
+        </div>
+
+        <div class="form-group">
+          <label for="recipe-name">Nombre del plato o receta *</label>
+          <input type="text" id="recipe-name" placeholder="Ej. Macarrones con tomate y atún" autocomplete="off">
+        </div>
+
+        <!-- Buscador de ingredientes del catálogo -->
+        <div class="form-group">
+          <label for="recipe-ing-search">Añadir ingredientes del catálogo</label>
+          <input type="text" id="recipe-ing-search" placeholder="Buscar alimento para añadir..." autocomplete="off" oninput="renderRecipeIngredientSearch()">
+          <div id="recipe-ing-search-results" class="search-results" style="display:none;"></div>
+        </div>
+
+        <!-- Lista de ingredientes añadidos -->
+        <div class="form-group">
+          <label>Ingredientes utilizados</label>
+          <div id="recipe-ingredients-container"></div>
+        </div>
+
+        <!-- Peso final real en gramos -->
+        <div class="form-group">
+          <label for="recipe-final-weight">Peso final real del plato preparado (g) *</label>
+          <input type="text" id="recipe-final-weight" inputmode="decimal" placeholder="Ej. 450" oninput="renderRecipeNutritionPreview()">
+          <div class="muted" style="margin-top:4px;">Introduce el peso real una vez cocinado (no se asume la suma de ingredientes).</div>
+        </div>
+
+        <!-- Resumen nutricional calculado -->
+        <div class="card" style="background:var(--surface-alt); box-shadow:none; padding:12px;" id="recipe-nutrition-preview">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <span style="font-weight:700; font-size:13px;">Cálculo nutricional de la receta</span>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-recalc-recipe" style="display:none;" onclick="recalculateCurrentRecipeFromCatalog()">Recalcular desde catálogo</button>
+          </div>
+          <div class="muted" id="recipe-preview-total">Total plato: 0 kcal | P: 0 g | C: 0 g | G: 0 g</div>
+          <div style="font-weight:700; font-size:13px; margin-top:4px; color:var(--primary-text);" id="recipe-preview-100g">Por 100 g: 0 kcal | P: 0 g | C: 0 g | G: 0 g</div>
+        </div>
+
+        <!-- Porciones habituales de la receta (precompletadas con "Ración") -->
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin:0;">Porciones habituales en gramos (opcional)</label>
+            <button type="button" class="btn btn-soft btn-sm" onclick="addRecipePortionRow('Ración', '')">+ Añadir porción</button>
+          </div>
+          <div id="recipe-portions-container"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" onclick="saveRecipe()">Guardar receta</button>
+
+        <div id="recipe-delete-wrapper" style="margin-top:10px; display:none;">
+          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentRecipe()">Eliminar receta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         5. REGISTRO DEL PESO
+         ========================================== -->
+    <section id="view-weight" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span id="weight-form-title">Registrar peso</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-weight-edit" style="display:none;" onclick="cancelWeightEdit()">Cancelar edición</button>
+        </div>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="weight-val-input">Peso (kg)</label>
+            <input type="text" id="weight-val-input" inputmode="decimal" placeholder="Ej. 70,5">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="weight-date-input">Fecha</label>
+            <input type="date" id="weight-date-input">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveWeight()">Guardar peso</button>
+      </div>
+
+      <!-- Gráfico de evolución del peso -->
+      <div class="card">
+        <div class="card-title"><span>Evolución del peso</span></div>
+        <div class="chart-box" id="weight-chart-container"></div>
+      </div>
+
+      <!-- Historial de peso -->
+      <div class="section-header"><span>Historial de registros</span></div>
+      <div id="weight-history-list"></div>
+    </section>
+
+    <!-- ==========================================
+         6. ESTADÍSTICAS E HISTORIAL
+         ========================================== -->
+    <section id="view-stats" class="view">
+      <div class="section-header"><span>Estadísticas e historial</span></div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill active" data-range="7" onclick="setStatsRange(7, this)">1 semana</button>
+        <button type="button" class="pill" data-range="30" onclick="setStatsRange(30, this)">1 mes</button>
+        <button type="button" class="pill" data-range="90" onclick="setStatsRange(90, this)">3 meses</button>
+        <button type="button" class="pill" data-range="all" onclick="setStatsRange('all', this)">Todo</button>
+      </div>
+
+      <div class="muted" style="margin-bottom:12px;">
+        Solo se muestran y promedian los días con registros reales. Los días sin datos no se contabilizan como cero.
+      </div>
+
+      <div id="stats-charts-container"></div>
+    </section>
+
+    <!-- ==========================================
+         7. AJUSTES Y COPIAS DE SEGURIDAD
+         ========================================== -->
+    <section id="view-settings" class="view">
+      <!-- Apariencia -->
+      <div class="card">
+        <div class="card-title"><span>Apariencia</span></div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-secondary" id="theme-light-btn" onclick="setTheme('light')">Modo Claro</button>
+          <button type="button" class="btn btn-secondary" id="theme-dark-btn" onclick="setTheme('dark')">Modo Oscuro</button>
+        </div>
+      </div>
+
+      <!-- Objetivos nutricionales diarios -->
+      <div class="card">
+        <div class="card-title"><span>Objetivos nutricionales diarios</span></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="goal-cal">Calorías (kcal)</label>
+            <input type="text" id="goal-cal" inputmode="decimal">
+          </div>
+          <div class="form-group">
+            <label for="goal-pro">Proteínas (g)</label>
+            <input type="text" id="goal-pro" inputmode="decimal">
+          </div>
+          <div class="form-group">
+            <label for="goal-car">Carbohidratos (g)</label>
+            <input type="text" id="goal-car" inputmode="decimal">
+          </div>
+          <div class="form-group">
+            <label for="goal-fat">Grasas (g)</label>
+            <input type="text" id="goal-fat" inputmode="decimal">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveManualGoals()">Guardar objetivos</button>
+      </div>
+
+      <!-- Datos personales y calculadora orientativa -->
+      <div class="card">
+        <div class="card-title"><span>Datos personales y estimación</span></div>
+        <div class="notice-box">
+          Aviso: Las estimaciones calculadas a partir de tus datos personales son únicamente orientativas, no constituyen mediciones exactas ni recomendaciones médicas. Nunca sobrescribirán tus objetivos manuales sin tu confirmación.
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="prof-age">Edad (años)</label>
+            <input type="text" id="prof-age" inputmode="numeric" placeholder="Ej. 30">
+          </div>
+          <div class="form-group">
+            <label for="prof-height">Altura (cm)</label>
+            <input type="text" id="prof-height" inputmode="numeric" placeholder="Ej. 175">
+          </div>
+          <div class="form-group">
+            <label for="prof-weight">Peso referencia (kg)</label>
+            <input type="text" id="prof-weight" inputmode="decimal" placeholder="Ej. 70,5">
+          </div>
+          <div class="form-group">
+            <label for="prof-sex">Sexo biológico (fórmula)</label>
+            <select id="prof-sex">
+              <option value="male">Masculino</option>
+              <option value="female">Femenino</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prof-activity">Nivel de actividad física</label>
+          <select id="prof-activity">
+            <option value="1.2">Sedentario (poco o ningún ejercicio)</option>
+            <option value="1.375">Ligera (ejercicio 1-3 días/semana)</option>
+            <option value="1.55">Moderada (ejercicio 3-5 días/semana)</option>
+            <option value="1.725">Alta (ejercicio 6-7 días/semana)</option>
+            <option value="1.9">Muy alta (trabajo físico o doble sesión)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="prof-goal-type">Preferencia / objetivo</label>
+          <select id="prof-goal-type">
+            <option value="maintain">Mantener peso</option>
+            <option value="lose">Pérdida de grasa moderada</option>
+            <option value="gain">Ganancia muscular moderada</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn btn-secondary" onclick="saveProfileOnly()">Guardar perfil</button>
+          <button type="button" class="btn btn-soft" onclick="calculateIndicativeGoals()">Calcular objetivos orientativos</button>
+        </div>
+      </div>
+
+      <!-- Copias de seguridad JSON -->
+      <div class="card">
+        <div class="card-title"><span>Copias de seguridad (JSON)</span></div>
+        <p class="muted" style="margin-bottom:12px;">
+          Exporta toda tu información (alimentos, porciones, recetas, comidas, historial de peso y ajustes) a un archivo JSON local para restaurarlo cuando quieras sin conexión.
+        </p>
+        <button type="button" class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="exportBackupJSON()">Exportar copia de seguridad (JSON)</button>
+        
+        <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" onchange="handleImportFileSelected(event)">
+        <button type="button" class="btn btn-secondary btn-block" onclick="document.getElementById('import-file-input').click()">Importar copia de seguridad (JSON)</button>
+      </div>
+
+      <!-- Gestión y borrado de datos -->
+      <div class="card">
+        <div class="card-title"><span>Gestión y borrado de datos</span></div>
+        <p class="muted" style="margin-bottom:12px;">
+          Elimina tu historial diario manteniendo tu catálogo, o reinicia la aplicación por completo. Te recomendamos exportar una copia de seguridad antes de borrar.
+        </p>
+        <button type="button" class="btn btn-danger btn-block" style="margin-bottom:10px;" onclick="confirmClearProgress()">Borrar progreso</button>
+        <button type="button" class="btn btn-danger-solid btn-block" onclick="confirmClearAllData()">Borrar todo</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR DE 5 PESTAÑAS -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" id="nav-home" onclick="navigateTo('home')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </div>
+      <span>Inicio</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-foods" onclick="navigateTo('foods')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+      </div>
+      <span>Alimentos</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-recipes" onclick="navigateTo('recipes')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      </div>
+      <span>Recetas</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-weight" onclick="navigateTo('weight')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M12 7a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z"></path><line x1="12" y1="11" x2="14" y2="8"></line></svg>
+      </div>
+      <span>Peso</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-stats" onclick="navigateTo('stats')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      </div>
+      <span>Estadísticas</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DE CONFIRMACIÓN Y DIÁLOGOS -->
+  <div class="modal-backdrop" id="app-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title">Confirmación</div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 2. CAPA DE BASE DE DATOS LOCAL (INDEXEDDB + RESPALDO EN LOCALSTORAGE)
+    // =========================================================================
+    const DB_NAME = 'NutriTrackDB';
+    const DB_VERSION = 1;
+    const LS_BACKUP_KEY = 'nutritrack_db_fallback_v1';
+    let db = null;
+    let useLocalStorageOnly = false;
+
+    function getFallbackStore() {
+      try {
+        const raw = localStorage.getItem(LS_BACKUP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            foods: parsed.foods || {},
+            recipes: parsed.recipes || {},
+            meals: parsed.meals || {},
+            weights: parsed.weights || {},
+            settings: parsed.settings || {}
+          };
+        }
+      } catch (e) {}
+      return { foods: {}, recipes: {}, meals: {}, weights: {}, settings: {} };
+    }
+
+    function saveFallbackStore(storeObj) {
+      try {
+        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify(storeObj));
+      } catch (e) {
+        console.warn('No se pudo escribir respaldo en localStorage:', e);
+      }
+    }
+
+    function openDatabase() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          useLocalStorageOnly = true;
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const database = event.target.result;
+            if (!database.objectStoreNames.contains('foods')) {
+              database.createObjectStore('foods', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('recipes')) {
+              database.createObjectStore('recipes', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('meals')) {
+              const mealStore = database.createObjectStore('meals', { keyPath: 'id' });
+              mealStore.createIndex('nutritionalDate', 'nutritionalDate', { unique: false });
+            }
+            if (!database.objectStoreNames.contains('weights')) {
+              database.createObjectStore('weights', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('settings')) {
+              database.createObjectStore('settings', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (event) => {
+            db = event.target.result;
+            resolve(db);
+          };
+          req.onerror = () => {
+            useLocalStorageOnly = true;
+            resolve(null);
+          };
+        } catch (err) {
+          useLocalStorageOnly = true;
+          resolve(null);
+        }
+      });
+    }
+
+    function dbGetAll(storeName) {
+      if (useLocalStorageOnly || !db) {
+        const fb = getFallbackStore();
+        return Promise.resolve(Object.values(fb[storeName] || {}));
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => {
+            const fb = getFallbackStore();
+            resolve(Object.values(fb[storeName] || {}));
+          };
+        } catch (e) {
+          const fb = getFallbackStore();
+          resolve(Object.values(fb[storeName] || {}));
+        }
+      });
+    }
+
+    function dbGet(storeName, key) {
+      if (useLocalStorageOnly || !db) {
+        const fb = getFallbackStore();
+        return Promise.resolve((fb[storeName] && fb[storeName][key]) || null);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => {
+            const fb = getFallbackStore();
+            resolve((fb[storeName] && fb[storeName][key]) || null);
+          };
+        } catch (e) {
+          const fb = getFallbackStore();
+          resolve((fb[storeName] && fb[storeName][key]) || null);
+        }
+      });
+    }
+
+    function dbPut(storeName, value) {
+      const keyField = storeName === 'settings' ? 'key' : 'id';
+      const fb = getFallbackStore();
+      if (!fb[storeName]) fb[storeName] = {};
+      fb[storeName][value[keyField]] = value;
+      saveFallbackStore(fb);
+
+      if (useLocalStorageOnly || !db) {
+        return Promise.resolve(value[keyField]);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.put(value);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(value[keyField]);
+        } catch (e) {
+          resolve(value[keyField]);
+        }
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      const fb = getFallbackStore();
+      if (fb[storeName]) {
+        delete fb[storeName][key];
+        saveFallbackStore(fb);
+      }
+
+      if (useLocalStorageOnly || !db) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    function dbClear(storeName) {
+      const fb = getFallbackStore();
+      fb[storeName] = {};
+      saveFallbackStore(fb);
+
+      if (useLocalStorageOnly || !db) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. REGLA DEL DÍA NUTRICIONAL (CORTE A LAS 04:00 HORA LOCAL)
+    // =========================================================================
+    function getNutritionalDate(dateObj) {
+      const d = (dateObj instanceof Date) ? new Date(dateObj.getTime()) : new Date(dateObj);
+      d.setHours(d.getHours() - 4);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDisplayDate(ymd) {
+      const todayYmd = getNutritionalDate(new Date());
+      const yesterdayDate = new Date();
+      yesterdayDate.setHours(yesterdayDate.getHours() - 4);
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterdayYmd = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
+
+      const [y, m, d] = ymd.split('-').map(Number);
+      const localDate = new Date(y, m - 1, d);
+      const formatted = localDate.toLocaleDateString('es-ES', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      if (ymd === todayYmd) return `Hoy · ${formatted}`;
+      if (ymd === yesterdayYmd) return `Ayer · ${formatted}`;
+      return formatted;
+    }
+
+    function toDatetimeLocalValue(dateObj) {
+      const d = new Date(dateObj);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day}T${hh}:${mm}`;
+    }
+
+    function getTodayCalendarYMD() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 4. ESTADO EN MEMORIA Y UTILIDADES
+    // =========================================================================
+    function getInitialTheme() {
+      try {
+        const t = localStorage.getItem('nutritrack_theme');
+        if (t === 'dark' || t === 'light') return t;
+      } catch (e) {}
+      return 'light';
+    }
+
+    let state = {
+      foods: [],
+      recipes: [],
+      meals: [],
+      weights: [],
+      settings: {
+        theme: getInitialTheme(),
+        goals: { calories: 2000, protein: 140, carbs: 220, fat: 65 },
+        profile: { age: '', height: '', weight: '', sex: 'male', activity: '1.55', goalType: 'maintain' }
+      },
+      selectedHomeDate: getNutritionalDate(new Date()),
+      editingFoodId: null,
+      foodReturnToMeal: false,
+      editingMealId: null,
+      draftMealItems: [],
+      editingRecipeId: null,
+      draftRecipeIngredients: [],
+      editingWeightId: null,
+      statsRange: 7
+    };
+
+    let idCounter = 0;
+    function generateId(prefix) {
+      idCounter += 1;
+      return `${prefix}_${Date.now()}_${String(idCounter).padStart(4, '0')}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    /**
+     * Convierte cadenas numéricas con coma o punto decimal en Number válido.
+     */
+    function parseDecimal(val) {
+      if (typeof val === 'number') return val;
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).trim().replace(',', '.');
+      if (cleaned === '') return NaN;
+      return Number(cleaned);
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toString()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    function round1(num) {
+      return Math.round((Number(num) || 0) * 10) / 10;
+    }
+
+    function roundInt(num) {
+      return Math.round(Number(num) || 0);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function showModal({ title, body, buttons }) {
+      const backdrop = document.getElementById('app-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `btn ${btn.className || 'btn-secondary'} btn-block`;
+        b.textContent = btn.label;
+        b.onclick = () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actions.appendChild(b);
+      });
+      backdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.remove('open');
+    }
+
+    // =========================================================================
+    // 5. CARGA INICIAL Y NAVEGACIÓN
+    // =========================================================================
+    async function initApp() {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      await openDatabase();
+      await loadAllDataFromDB();
+      applyTheme(state.settings.theme || getInitialTheme());
+      renderHome();
+    }
+
+    async function loadAllDataFromDB() {
+      const [foods, recipes, meals, weights, savedSettings] = await Promise.all([
+        dbGetAll('foods'),
+        dbGetAll('recipes'),
+        dbGetAll('meals'),
+        dbGetAll('weights'),
+        dbGet('settings', 'main')
+      ]);
+
+      state.foods = foods;
+      state.recipes = recipes;
+      state.meals = meals;
+      state.weights = weights;
+
+      if (savedSettings && savedSettings.value) {
+        const persistedTheme = savedSettings.value.theme || getInitialTheme();
+        state.settings = {
+          theme: persistedTheme,
+          goals: Object.assign({ calories: 2000, protein: 140, carbs: 220, fat: 65 }, savedSettings.value.goals || {}),
+          profile: Object.assign({ age: '', height: '', weight: '', sex: 'male', activity: '1.55', goalType: 'maintain' }, savedSettings.value.profile || {})
+        };
+        try {
+          localStorage.setItem('nutritrack_theme', persistedTheme);
+        } catch (e) {}
+      }
+    }
+
+    async function persistSettings() {
+      try {
+        localStorage.setItem('nutritrack_theme', state.settings.theme);
+      } catch (e) {}
+      await dbPut('settings', { key: 'main', value: state.settings });
+    }
+
+    function navigateTo(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const navBtn = document.getElementById(`nav-${viewName}`);
+      if (navBtn) navBtn.classList.add('active');
+
+      const settingsBtn = document.getElementById('btn-nav-settings');
+      if (viewName === 'settings') {
+        settingsBtn.classList.add('active');
+      } else {
+        settingsBtn.classList.remove('active');
+      }
+
+      if (viewName === 'home') renderHome();
+      if (viewName === 'foods') renderFoodsList();
+      if (viewName === 'recipes') renderRecipesList();
+      if (viewName === 'weight') renderWeightView();
+      if (viewName === 'stats') renderStatsView();
+      if (viewName === 'settings') renderSettingsView();
+
+      window.scrollTo(0, 0);
+    }
+
+    // =========================================================================
+    // 6. PANTALLA PRINCIPAL (INICIO)
+    // =========================================================================
+    function shiftHomeDate(deltaDays) {
+      const [y, m, d] = state.selectedHomeDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      state.selectedHomeDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      renderHome();
+    }
+
+    function resetHomeDateToToday() {
+      state.selectedHomeDate = getNutritionalDate(new Date());
+      renderHome();
+    }
+
+    function renderHome() {
+      const dayYmd = state.selectedHomeDate;
+      document.getElementById('home-date-label').textContent = formatDisplayDate(dayYmd);
+
+      // Ordenar comidas del día nutricional estrictamente de MÁS RECIENTE a MÁS ANTIGUA
+      const dayMeals = state.meals
+        .filter(m => m.nutritionalDate === dayYmd)
+        .sort((a, b) => {
+          const diff = new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+          if (diff !== 0) return diff;
+          return String(b.id).localeCompare(String(a.id));
+        });
+
+      let totalCal = 0, totalPro = 0, totalCar = 0, totalFat = 0;
+      dayMeals.forEach(meal => {
+        totalCal += Number(meal.totals.calories) || 0;
+        totalPro += Number(meal.totals.protein) || 0;
+        totalCar += Number(meal.totals.carbs) || 0;
+        totalFat += Number(meal.totals.fat) || 0;
+      });
+
+      const goals = state.settings.goals;
+      const ringsData = [
+        { title: 'Calorías', current: roundInt(totalCal), target: roundInt(goals.calories), unit: 'kcal', color: 'var(--cal-color)' },
+        { title: 'Proteínas', current: round1(totalPro), target: round1(goals.protein), unit: 'g', color: 'var(--pro-color)' },
+        { title: 'Carbohidratos', current: round1(totalCar), target: round1(goals.carbs), unit: 'g', color: 'var(--car-color)' },
+        { title: 'Grasas', current: round1(totalFat), target: round1(goals.fat), unit: 'g', color: 'var(--fat-color)' }
+      ];
+
+      const radius = 41;
+      const circumference = 2 * Math.PI * radius;
+
+      const ringsHtml = ringsData.map(item => {
+        const targetVal = item.target > 0 ? item.target : 1;
+        const ratio = item.current / targetVal;
+        const clampedRatio = Math.min(Math.max(ratio, 0), 1);
+        const offset = circumference * (1 - clampedRatio);
+        const isOver = item.target > 0 && item.current > item.target;
+        const strokeColor = isOver ? 'var(--over-color)' : item.color;
+
+        return `
+          <div class="ring-card">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="${radius}"></circle>
+                <circle class="ring-fg" cx="50" cy="50" r="${radius}"
+                  stroke="${strokeColor}"
+                  stroke-dasharray="${circumference.toFixed(2)}"
+                  stroke-dashoffset="${offset.toFixed(2)}"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-val" style="${isOver ? 'color:var(--over-color);' : ''}">${item.current}</span>
+                <span class="ring-target">/ ${item.target} ${item.unit}</span>
+              </div>
+            </div>
+            <div class="ring-title-row">
+              <span class="macro-dot" style="background:${strokeColor};"></span>
+              <span>${item.title}</span>
+            </div>
+            ${isOver ? '<div class="ring-over-badge">Objetivo superado</div>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('home-rings').innerHTML = ringsHtml;
+
+      // Último peso registrado como texto sencillo
+      const sortedWeights = [...state.weights].sort((a, b) => {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+      const weightTextEl = document.getElementById('home-weight-text');
+      if (sortedWeights.length > 0) {
+        weightTextEl.textContent = `Peso: ${sortedWeights[0].weight} kg`;
+      } else {
+        weightTextEl.textContent = 'Peso: Sin registrar';
+      }
+
+      // Lista de comidas del día nutricional (más recientes arriba)
+      document.getElementById('home-meals-count').textContent = `${dayMeals.length} ${dayMeals.length === 1 ? 'comida' : 'comidas'}`;
+      const listEl = document.getElementById('home-meals-list');
+
+      if (dayMeals.length === 0) {
+        listEl.innerHTML = `<div class="card empty-state">No hay comidas registradas en este día nutricional.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayMeals.map(meal => {
+        const dt = new Date(meal.timestamp);
+        const timeStr = dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const summaryNames = meal.items.map(it => {
+          const mult = (it.multiplier && it.multiplier !== 1) ? ` ×${round1(it.multiplier)}` : '';
+          const totalQty = round1((it.baseQuantity !== undefined ? it.baseQuantity : it.quantity) * (it.multiplier || 1));
+          return `${it.name} (${totalQty} ${it.unit}${mult})`;
+        }).join(', ');
+        return `
+          <div class="list-item clickable" onclick="openMealEditor('${meal.id}')">
+            <div class="list-item-main">
+              <div class="meal-header-line">
+                <span class="time-pill">${timeStr}</span>
+                <span class="kcal-pill">${roundInt(meal.totals.calories)} kcal</span>
+              </div>
+              <div class="list-item-title">${escapeHTML(summaryNames)}</div>
+              <div class="macro-pills-row">
+                <span class="macro-pill pro">P: ${round1(meal.totals.protein)} g</span>
+                <span class="macro-pill car">C: ${round1(meal.totals.carbs)} g</span>
+                <span class="macro-pill fat">G: ${round1(meal.totals.fat)} g</span>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. CATÁLOGO DE ALIMENTOS Y PROPAGACIÓN AUTOMÁTICA A RECETAS
+    // =========================================================================
+    function renderFoodsList() {
+      const q = normalizeText(document.getElementById('foods-search-input').value);
+      const filtered = state.foods
+        .filter(f => !q || normalizeText(f.name).includes(q))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+      const container = document.getElementById('foods-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state">No se encontraron alimentos. Pulsa "+ Nuevo alimento" para crear uno.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(f => {
+        const portionsText = (f.portions && f.portions.length > 0)
+          ? ` · Porciones: ${f.portions.map(p => `${p.name} (${p.amount} ${f.unit})`).join(', ')}`
+          : '';
+        return `
+          <div class="list-item clickable" onclick="openFoodEditor('${f.id}', false)">
+            <div class="list-item-main">
+              <div class="list-item-title">${escapeHTML(f.name)}</div>
+              <div class="list-item-sub">Por 100 ${f.unit}: <strong>${f.calories} kcal</strong> · P: ${f.protein}g · C: ${f.carbs}g · G: ${f.fat}g${escapeHTML(portionsText)}</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openFoodEditor(foodId, returnToMeal) {
+      state.editingFoodId = foodId;
+      state.foodReturnToMeal = !!returnToMeal;
+
+      const titleEl = document.getElementById('food-editor-title');
+      const deleteWrap = document.getElementById('food-delete-wrapper');
+      const portionsContainer = document.getElementById('food-portions-container');
+      portionsContainer.innerHTML = '';
+
+      if (foodId) {
+        const food = state.foods.find(f => f.id === foodId);
+        if (!food) return;
+        titleEl.textContent = 'Editar alimento';
+        document.getElementById('food-name').value = food.name;
+        document.getElementById('food-unit').value = food.unit;
+        document.getElementById('food-cal').value = food.calories;
+        document.getElementById('food-pro').value = food.protein;
+        document.getElementById('food-car').value = food.carbs;
+        document.getElementById('food-fat').value = food.fat;
+        (food.portions || []).forEach(p => addFoodPortionRow(p.name, p.amount));
+        deleteWrap.style.display = 'block';
+      } else {
+        titleEl.textContent = 'Nuevo alimento';
+        document.getElementById('food-name').value = '';
+        document.getElementById('food-unit').value = 'g';
+        document.getElementById('food-cal').value = '';
+        document.getElementById('food-pro').value = '';
+        document.getElementById('food-car').value = '';
+        document.getElementById('food-fat').value = '';
+        deleteWrap.style.display = 'none';
+      }
+
+      updateFoodUnitLabels();
+      navigateTo('food-editor');
+      setTimeout(() => document.getElementById('food-name').focus(), 50);
+    }
+
+    function cancelFoodEditor() {
+      if (state.foodReturnToMeal) {
+        navigateTo('home');
+      } else {
+        navigateTo('foods');
+      }
+    }
+
+    function updateFoodUnitLabels() {
+      const unit = document.getElementById('food-unit').value;
+      document.getElementById('lbl-food-cal').textContent = `Calorías (kcal / 100 ${unit}) *`;
+      document.getElementById('lbl-food-pro').textContent = `Proteínas (g / 100 ${unit}) *`;
+      document.getElementById('lbl-food-car').textContent = `Carbohidratos (g / 100 ${unit}) *`;
+      document.getElementById('lbl-food-fat').textContent = `Grasas (g / 100 ${unit}) *`;
+      document.querySelectorAll('.portion-unit-tag').forEach(el => {
+        el.textContent = unit;
+      });
+    }
+
+    function addFoodPortionRow(name = 'Ración', amount = '') {
+      const unit = document.getElementById('food-unit').value;
+      const container = document.getElementById('food-portions-container');
+      const row = document.createElement('div');
+      row.className = 'entry-row portion-row';
+      row.innerHTML = `
+        <div class="entry-row-controls">
+          <input type="text" class="portion-name" placeholder="Nombre (ej. Ración)" value="${escapeHTML(name)}" style="flex:1;">
+          <input type="text" class="portion-amount num-input" inputmode="decimal" placeholder="Cant." value="${amount}" style="width:90px;">
+          <span class="portion-unit-tag muted" style="font-weight:700;">${unit}</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.portion-row').remove()" aria-label="Quitar porción">X</button>
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    /**
+     * Actualiza automáticamente todas las recetas que contengan el alimento modificado,
+     * recalculando los totales y valores por 100 g con su peso final real.
+     * Las comidas históricas registradas no se tocan.
+     */
+    async function propagateFoodUpdateToRecipes(updatedFood) {
+      let updatedRecipesCount = 0;
+
+      for (const recipe of state.recipes) {
+        if (!Array.isArray(recipe.ingredients)) continue;
+        let containsFood = false;
+
+        const newIngredients = recipe.ingredients.map(ing => {
+          if (ing.foodId === updatedFood.id) {
+            containsFood = true;
+            return {
+              ...ing,
+              name: updatedFood.name,
+              unit: updatedFood.unit,
+              per100: {
+                calories: Number(updatedFood.calories),
+                protein: Number(updatedFood.protein),
+                carbs: Number(updatedFood.carbs),
+                fat: Number(updatedFood.fat)
+              }
+            };
+          }
+          return ing;
+        });
+
+        if (containsFood) {
+          let totalCal = 0, totalPro = 0, totalCar = 0, totalFat = 0;
+          newIngredients.forEach(ing => {
+            const factor = (Number(ing.quantity) || 0) / 100;
+            totalCal += ing.per100.calories * factor;
+            totalPro += ing.per100.protein * factor;
+            totalCar += ing.per100.carbs * factor;
+            totalFat += ing.per100.fat * factor;
+          });
+
+          const fw = Number(recipe.finalWeight) || 0;
+          const per100g = fw > 0
+            ? {
+                calories: (totalCal * 100) / fw,
+                protein: (totalPro * 100) / fw,
+                carbs: (totalCar * 100) / fw,
+                fat: (totalFat * 100) / fw
+              }
+            : { calories: 0, protein: 0, carbs: 0, fat: 0 };
+
+          const updatedRecipe = {
+            ...recipe,
+            ingredients: newIngredients,
+            totals: { calories: totalCal, protein: totalPro, carbs: totalCar, fat: totalFat },
+            per100g,
+            updatedAt: Date.now()
+          };
+
+          await dbPut('recipes', updatedRecipe);
+          updatedRecipesCount++;
+        }
+      }
+
+      return updatedRecipesCount;
+    }
+
+    async function saveFood() {
+      const name = document.getElementById('food-name').value.trim();
+      const unit = document.getElementById('food-unit').value;
+      const calories = parseDecimal(document.getElementById('food-cal').value);
+      const protein = parseDecimal(document.getElementById('food-pro').value);
+      const carbs = parseDecimal(document.getElementById('food-car').value);
+      const fat = parseDecimal(document.getElementById('food-fat').value);
+
+      if (!name) {
+        showToast('Introduce el nombre del alimento.');
+        return;
+      }
+      if ([calories, protein, carbs, fat].some(v => isNaN(v) || v < 0)) {
+        showToast('Completa calorías y macronutrientes con valores válidos.');
+        return;
+      }
+
+      const portions = [];
+      let invalidPortion = false;
+      document.querySelectorAll('#food-portions-container .portion-row').forEach(row => {
+        const pName = row.querySelector('.portion-name').value.trim();
+        const pAmount = parseDecimal(row.querySelector('.portion-amount').value);
+        if (pName || !isNaN(pAmount)) {
+          if (!pName || isNaN(pAmount) || pAmount <= 0) {
+            invalidPortion = true;
+          } else {
+            portions.push({ name: pName, amount: round1(pAmount) });
+          }
+        }
+      });
+
+      if (invalidPortion) {
+        showToast('Revisa las porciones habituales: indica nombre y cantidad mayor que 0.');
+        return;
+      }
+
+      const isEditing = !!state.editingFoodId;
+      const foodObj = {
+        id: state.editingFoodId || generateId('food'),
+        name,
+        unit,
+        calories: round1(calories),
+        protein: round1(protein),
+        carbs: round1(carbs),
+        fat: round1(fat),
+        portions,
+        updatedAt: Date.now()
+      };
+
+      await dbPut('foods', foodObj);
+
+      let affectedRecipes = 0;
+      if (isEditing) {
+        affectedRecipes = await propagateFoodUpdateToRecipes(foodObj);
+      }
+
+      await loadAllDataFromDB();
+
+      if (affectedRecipes > 0) {
+        showToast(`Alimento guardado (${affectedRecipes} ${affectedRecipes === 1 ? 'receta actualizada' : 'recetas actualizadas'})`);
+      } else {
+        showToast('Alimento guardado');
+      }
+
+      if (state.foodReturnToMeal) {
+        navigateTo('home');
+      } else {
+        navigateTo('foods');
+      }
+    }
+
+    function confirmDeleteCurrentFood() {
+      if (!state.editingFoodId) return;
+      showModal({
+        title: 'Eliminar alimento',
+        body: '¿Seguro que quieres eliminar este alimento del catálogo?\n\nLas comidas y recetas ya guardadas mantendrán sus valores nutricionales históricos intactos.',
+        buttons: [
+          {
+            label: 'Eliminar alimento',
+            className: 'btn-danger-solid',
+            onClick: async () => {
+              await dbDelete('foods', state.editingFoodId);
+              await loadAllDataFromDB();
+              showToast('Alimento eliminado');
+              navigateTo('foods');
+            }
+          },
+          { label: 'Cancelar', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // 8. REGISTRO Y EDICIÓN DE COMIDAS (CON MULTIPLICADOR Y PORCIONES POR ÍNDICE)
+    // =========================================================================
+    function openMealEditor(mealId) {
+      state.editingMealId = mealId;
+      const titleEl = document.getElementById('meal-editor-title');
+      const deleteWrap = document.getElementById('meal-delete-wrapper');
+      const searchInput = document.getElementById('meal-search-input');
+      searchInput.value = '';
+      document.getElementById('meal-search-results').style.display = 'none';
+
+      if (mealId) {
+        const meal = state.meals.find(m => m.id === mealId);
+        if (!meal) return;
+        titleEl.textContent = 'Editar comida';
+        state.draftMealItems = meal.items.map(it => {
+          // Combinar porciones guardadas en la instantánea con las del catálogo actual si existen
+          const currentCatalog = it.sourceType === 'recipe'
+            ? state.recipes.find(r => r.id === it.sourceId)
+            : state.foods.find(f => f.id === it.sourceId);
+
+          const mergedPortions = (currentCatalog && Array.isArray(currentCatalog.portions) && currentCatalog.portions.length > 0)
+            ? currentCatalog.portions.map(p => ({ ...p }))
+            : (Array.isArray(it.portions) ? it.portions.map(p => ({ ...p })) : []);
+
+          const baseQty = it.baseQuantity !== undefined ? Number(it.baseQuantity) : Number(it.quantity);
+          const mult = it.multiplier !== undefined ? Number(it.multiplier) : 1;
+
+          // Detectar qué índice de porción corresponde a la cantidad base actual
+          let matchedIdx = 'custom';
+          if (mergedPortions.length > 0) {
+            if (it.selectedPortionIndex !== undefined && it.selectedPortionIndex !== 'custom' && mergedPortions[Number(it.selectedPortionIndex)]) {
+              matchedIdx = String(it.selectedPortionIndex);
+            } else {
+              const foundIdx = mergedPortions.findIndex(p => Math.abs(Number(p.amount) - baseQty) < 0.01);
+              if (foundIdx !== -1) matchedIdx = String(foundIdx);
+            }
+          }
+
+          return {
+            ...it,
+            rowId: generateId('mrow'),
+            portions: mergedPortions,
+            selectedPortionIndex: matchedIdx,
+            baseQuantity: baseQty,
+            multiplier: mult
+          };
+        });
+        document.getElementById('meal-datetime-input').value = toDatetimeLocalValue(new Date(meal.timestamp));
+        deleteWrap.style.display = 'block';
+      } else {
+        titleEl.textContent = 'Nueva comida';
+        state.draftMealItems = [];
+        const now = new Date();
+        const todayNutri = getNutritionalDate(now);
+        if (state.selectedHomeDate === todayNutri) {
+          document.getElementById('meal-datetime-input').value = toDatetimeLocalValue(now);
+        } else {
+          document.getElementById('meal-datetime-input').value = `${state.selectedHomeDate}T12:00`;
+        }
+        deleteWrap.style.display = 'none';
+      }
+
+      updateMealNutritionalDayPreview();
+      renderDraftMealItems();
+      navigateTo('meal-editor');
+
+      setTimeout(() => {
+        searchInput.focus();
+      }, 40);
+    }
+
+    function updateMealNutritionalDayPreview() {
+      const val = document.getElementById('meal-datetime-input').value;
+      const previewEl = document.getElementById('meal-nutritional-day-preview');
+      if (!val) {
+        previewEl.textContent = '';
+        return;
+      }
+      const nutriDate = getNutritionalDate(new Date(val));
+      previewEl.textContent = `Asignada al día nutricional: ${formatDisplayDate(nutriDate)} (corte a las 04:00)`;
+    }
+
+    function renderMealSearchResults() {
+      const q = normalizeText(document.getElementById('meal-search-input').value);
+      const box = document.getElementById('meal-search-results');
+
+      if (!q) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      const matchedFoods = state.foods
+        .filter(f => normalizeText(f.name).includes(q))
+        .map(f => ({ type: 'food', item: f }));
+
+      const matchedRecipes = state.recipes
+        .filter(r => normalizeText(r.name).includes(q))
+        .map(r => ({ type: 'recipe', item: r }));
+
+      const combined = [...matchedFoods, ...matchedRecipes].sort((a, b) =>
+        a.item.name.localeCompare(b.item.name, 'es')
+      );
+
+      if (combined.length === 0) {
+        box.style.display = 'block';
+        box.innerHTML = `<div class="search-option"><span class="muted">Sin coincidencias en alimentos ni recetas</span></div>`;
+        return;
+      }
+
+      box.style.display = 'block';
+      box.innerHTML = combined.map(entry => {
+        const it = entry.item;
+        const unit = entry.type === 'recipe' ? 'g' : it.unit;
+        const per100 = entry.type === 'recipe' ? it.per100g : it;
+        const defaultPortion = (it.portions && it.portions.length > 0)
+          ? ` · ${it.portions[0].name}: ${it.portions[0].amount} ${unit}`
+          : '';
+        return `
+          <div class="search-option" onclick="addItemToDraftMeal('${entry.type}', '${it.id}')">
+            <div>
+              <strong>${escapeHTML(it.name)}</strong>
+              ${entry.type === 'recipe' ? '<span class="badge">Receta</span>' : ''}
+              <div class="muted">${round1(per100.calories)} kcal / 100 ${unit}${escapeHTML(defaultPortion)}</div>
+            </div>
+            <span style="color:var(--primary); font-weight:700;">+ Añadir</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addItemToDraftMeal(type, sourceId) {
+      let source = null;
+      let unit = 'g';
+      let per100 = null;
+
+      if (type === 'food') {
+        source = state.foods.find(f => f.id === sourceId);
+        if (!source) return;
+        unit = source.unit;
+        per100 = {
+          calories: Number(source.calories),
+          protein: Number(source.protein),
+          carbs: Number(source.carbs),
+          fat: Number(source.fat)
+        };
+      } else {
+        source = state.recipes.find(r => r.id === sourceId);
+        if (!source) return;
+        unit = 'g';
+        per100 = {
+          calories: Number(source.per100g.calories),
+          protein: Number(source.per100g.protein),
+          carbs: Number(source.per100g.carbs),
+          fat: Number(source.per100g.fat)
+        };
+      }
+
+      const portions = Array.isArray(source.portions) ? source.portions.map(p => ({ ...p })) : [];
+      const hasPortions = portions.length > 0;
+      const initialQty = hasPortions ? Number(portions[0].amount) : 100;
+
+      state.draftMealItems.push({
+        rowId: generateId('mrow'),
+        sourceType: type,
+        sourceId: source.id,
+        name: source.name,
+        unit,
+        portions,
+        selectedPortionIndex: hasPortions ? '0' : 'custom',
+        baseQuantity: initialQty,
+        multiplier: 1,
+        per100
+      });
+
+      const searchInput = document.getElementById('meal-search-input');
+      searchInput.value = '';
+      document.getElementById('meal-search-results').style.display = 'none';
+
+      renderDraftMealItems();
+    }
+
+    function renderDraftMealItems() {
+      const container = document.getElementById('meal-items-container');
+      if (state.draftMealItems.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="border:1px dashed var(--border); border-radius:var(--radius-sm);">Busca arriba y selecciona alimentos o recetas para añadirlos.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.draftMealItems.map((item, idx) => {
+        const hasPortions = item.portions && item.portions.length > 0;
+        const selectedIdx = item.selectedPortionIndex !== undefined ? String(item.selectedPortionIndex) : 'custom';
+
+        const portionHint = (hasPortions && selectedIdx !== 'custom' && item.portions[Number(selectedIdx)])
+          ? ` (${item.portions[Number(selectedIdx)].name}: ${item.portions[Number(selectedIdx)].amount} ${item.unit})`
+          : '';
+
+        const portionSelectorHtml = hasPortions
+          ? `<select style="width:auto; max-width:100%; min-height:44px; padding:6px 10px; font-size:13px;" onchange="applyMealItemPortion(${idx}, this.value)" aria-label="Elegir porción de ${escapeHTML(item.name)}">
+              ${item.portions.map((p, pIdx) => `<option value="${pIdx}" ${selectedIdx === String(pIdx) ? 'selected' : ''}>${escapeHTML(p.name)} (${p.amount} ${item.unit})</option>`).join('')}
+              <option value="custom" ${selectedIdx === 'custom' ? 'selected' : ''}>Cantidad manual (${item.unit})</option>
+            </select>`
+          : '';
+
+        return `
+          <div class="entry-row">
+            <div class="entry-row-top">
+              <div style="font-weight:700;">
+                ${escapeHTML(item.name)}${escapeHTML(portionHint)}
+                ${item.sourceType === 'recipe' ? '<span class="badge">Receta</span>' : ''}
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeDraftMealItem(${idx})">Quitar</button>
+            </div>
+            <div class="entry-row-controls">
+              ${portionSelectorHtml}
+              <div style="display:inline-flex; align-items:center; gap:5px;">
+                <input type="text" class="num-input" inputmode="decimal"
+                  value="${item.baseQuantity}"
+                  oninput="updateDraftMealItemQty(${idx}, this.value)"
+                  aria-label="Cantidad base de ${escapeHTML(item.name)}">
+                <span style="font-weight:700;">${item.unit}</span>
+              </div>
+              <div class="mult-group" title="Multiplicador de porción o unidad (ej. 5 galletas = ×5)">
+                <span class="mult-prefix">×</span>
+                <input type="text" inputmode="decimal"
+                  value="${item.multiplier}"
+                  oninput="updateDraftMealItemMult(${idx}, this.value)"
+                  aria-label="Multiplicador de ${escapeHTML(item.name)}">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyMealItemPortion(idx, portionIndexStr) {
+      const item = state.draftMealItems[idx];
+      if (!item) return;
+
+      item.selectedPortionIndex = portionIndexStr;
+      if (portionIndexStr !== 'custom') {
+        const pObj = item.portions && item.portions[Number(portionIndexStr)];
+        if (pObj) {
+          item.baseQuantity = Number(pObj.amount);
+        }
+      }
+      renderDraftMealItems();
+    }
+
+    function updateDraftMealItemQty(idx, valStr) {
+      const item = state.draftMealItems[idx];
+      if (!item) return;
+      const val = parseDecimal(valStr);
+      item.baseQuantity = isNaN(val) ? 0 : val;
+
+      // Sincronizar el desplegable con la porción coincidente o marcar como manual sin perder las opciones
+      if (item.portions && item.portions.length > 0) {
+        const foundIdx = item.portions.findIndex(p => Math.abs(Number(p.amount) - item.baseQuantity) < 0.01);
+        item.selectedPortionIndex = foundIdx !== -1 ? String(foundIdx) : 'custom';
+        const rowEl = document.querySelectorAll('#meal-items-container .entry-row')[idx];
+        const selectEl = rowEl ? rowEl.querySelector('select') : null;
+        if (selectEl) {
+          selectEl.value = item.selectedPortionIndex;
+        }
+      }
+    }
+
+    function updateDraftMealItemMult(idx, valStr) {
+      const item = state.draftMealItems[idx];
+      if (!item) return;
+      const val = parseDecimal(valStr);
+      item.multiplier = isNaN(val) ? 0 : val;
+    }
+
+    function removeDraftMealItem(idx) {
+      state.draftMealItems.splice(idx, 1);
+      renderDraftMealItems();
+    }
+
+    async function saveCurrentMeal() {
+      if (state.draftMealItems.length === 0) {
+        showToast('Añade al menos un alimento o receta antes de guardar.');
+        return;
+      }
+
+      for (const item of state.draftMealItems) {
+        if (!item.baseQuantity || item.baseQuantity <= 0) {
+          showToast(`Introduce una cantidad válida mayor que 0 para "${item.name}".`);
+          return;
+        }
+        if (!item.multiplier || item.multiplier <= 0) {
+          showToast(`Introduce un multiplicador válido mayor que 0 para "${item.name}".`);
+          return;
+        }
+      }
+
+      const dtVal = document.getElementById('meal-datetime-input').value;
+      const timestampDate = dtVal ? new Date(dtVal) : new Date();
+      if (isNaN(timestampDate.getTime())) {
+        showToast('La fecha y hora seleccionadas no son válidas.');
+        return;
+      }
+
+      let totalCal = 0, totalPro = 0, totalCar = 0, totalFat = 0;
+
+      const finalizedItems = state.draftMealItems.map(item => {
+        const effectiveQuantity = item.baseQuantity * item.multiplier;
+        const factor = effectiveQuantity / 100;
+        const itemCal = item.per100.calories * factor;
+        const itemPro = item.per100.protein * factor;
+        const itemCar = item.per100.carbs * factor;
+        const itemFat = item.per100.fat * factor;
+
+        totalCal += itemCal;
+        totalPro += itemPro;
+        totalCar += itemCar;
+        totalFat += itemFat;
+
+        return {
+          sourceType: item.sourceType,
+          sourceId: item.sourceId,
+          name: item.name,
+          unit: item.unit,
+          portions: item.portions || [],
+          selectedPortionIndex: item.selectedPortionIndex !== undefined ? item.selectedPortionIndex : 'custom',
+          baseQuantity: round1(item.baseQuantity),
+          multiplier: round1(item.multiplier),
+          quantity: round1(effectiveQuantity),
+          per100: { ...item.per100 },
+          nutrition: {
+            calories: itemCal,
+            protein: itemPro,
+            carbs: itemCar,
+            fat: itemFat
+          }
+        };
+      });
+
+      const nutritionalDate = getNutritionalDate(timestampDate);
+
+      const mealObj = {
+        id: state.editingMealId || generateId('meal'),
+        timestamp: timestampDate.toISOString(),
+        nutritionalDate,
+        items: finalizedItems,
+        totals: {
+          calories: totalCal,
+          protein: totalPro,
+          carbs: totalCar,
+          fat: totalFat
+        }
+      };
+
+      await dbPut('meals', mealObj);
+      await loadAllDataFromDB();
+      state.selectedHomeDate = nutritionalDate;
+      showToast('Comida guardada');
+      navigateTo('home');
+    }
+
+    function confirmDeleteCurrentMeal() {
+      if (!state.editingMealId) return;
+      showModal({
+        title: 'Eliminar comida',
+        body: '¿Seguro que deseas eliminar esta comida registrada? Esta acción no se puede deshacer.',
+        buttons: [
+          {
+            label: 'Eliminar comida',
+            className: 'btn-danger-solid',
+            onClick: async () => {
+              await dbDelete('meals', state.editingMealId);
+              await loadAllDataFromDB();
+              showToast('Comida eliminada');
+              navigateTo('home');
+            }
+          },
+          { label: 'Cancelar', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // 9. PLATOS COMPUESTOS Y RECETAS
+    // =========================================================================
+    function renderRecipesList() {
+      const q = normalizeText(document.getElementById('recipes-search-input').value);
+      const filtered = state.recipes
+        .filter(r => !q || normalizeText(r.name).includes(q))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+      const container = document.getElementById('recipes-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state">No hay recetas guardadas. Pulsa "+ Nueva receta" para crear una.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        return `
+          <div class="list-item clickable" onclick="openRecipeEditor('${r.id}')">
+            <div class="list-item-main">
+              <div class="list-item-title">${escapeHTML(r.name)}</div>
+              <div class="list-item-sub">Peso final: ${r.finalWeight} g · Por 100 g: <strong>${round1(r.per100g.calories)} kcal</strong> · P: ${round1(r.per100g.protein)}g · C: ${round1(r.per100g.carbs)}g · G: ${round1(r.per100g.fat)}g</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openRecipeEditor(recipeId) {
+      state.editingRecipeId = recipeId;
+      const titleEl = document.getElementById('recipe-editor-title');
+      const deleteWrap = document.getElementById('recipe-delete-wrapper');
+      const recalcBtn = document.getElementById('btn-recalc-recipe');
+      const portionsContainer = document.getElementById('recipe-portions-container');
+      portionsContainer.innerHTML = '';
+      document.getElementById('recipe-ing-search').value = '';
+      document.getElementById('recipe-ing-search-results').style.display = 'none';
+
+      if (recipeId) {
+        const recipe = state.recipes.find(r => r.id === recipeId);
+        if (!recipe) return;
+        titleEl.textContent = 'Editar receta';
+        document.getElementById('recipe-name').value = recipe.name;
+        document.getElementById('recipe-final-weight').value = recipe.finalWeight;
+        state.draftRecipeIngredients = recipe.ingredients.map(ing => ({ ...ing }));
+        (recipe.portions || []).forEach(p => addRecipePortionRow(p.name, p.amount));
+        deleteWrap.style.display = 'block';
+        recalcBtn.style.display = 'inline-flex';
+      } else {
+        titleEl.textContent = 'Nueva receta';
+        document.getElementById('recipe-name').value = '';
+        document.getElementById('recipe-final-weight').value = '';
+        state.draftRecipeIngredients = [];
+        deleteWrap.style.display = 'none';
+        recalcBtn.style.display = 'none';
+      }
+
+      renderDraftRecipeIngredients();
+      renderRecipeNutritionPreview();
+      navigateTo('recipe-editor');
+    }
+
+    function recalculateCurrentRecipeFromCatalog() {
+      let updatedCount = 0;
+      state.draftRecipeIngredients = state.draftRecipeIngredients.map(ing => {
+        const catalogFood = state.foods.find(f => f.id === ing.foodId);
+        if (catalogFood) {
+          updatedCount++;
+          return {
+            ...ing,
+            name: catalogFood.name,
+            unit: catalogFood.unit,
+            per100: {
+              calories: Number(catalogFood.calories),
+              protein: Number(catalogFood.protein),
+              carbs: Number(catalogFood.carbs),
+              fat: Number(catalogFood.fat)
+            }
+          };
+        }
+        return ing;
+      });
+      renderDraftRecipeIngredients();
+      renderRecipeNutritionPreview();
+      showToast(updatedCount > 0 ? 'Ingredientes actualizados desde catálogo' : 'No se encontraron cambios en el catálogo');
+    }
+
+    function renderRecipeIngredientSearch() {
+      const q = normalizeText(document.getElementById('recipe-ing-search').value);
+      const box = document.getElementById('recipe-ing-search-results');
+
+      if (!q) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      const matches = state.foods
+        .filter(f => normalizeText(f.name).includes(q))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+      if (matches.length === 0) {
+        box.style.display = 'block';
+        box.innerHTML = `<div class="search-option"><span class="muted">No hay alimentos que coincidan</span></div>`;
+        return;
+      }
+
+      box.style.display = 'block';
+      box.innerHTML = matches.map(f => `
+        <div class="search-option" onclick="addIngredientToDraftRecipe('${f.id}')">
+          <div>
+            <strong>${escapeHTML(f.name)}</strong>
+            <div class="muted">${f.calories} kcal / 100 ${f.unit}</div>
+          </div>
+          <span style="color:var(--primary); font-weight:700;">+ Añadir</span>
+        </div>
+      `).join('');
+    }
+
+    function addIngredientToDraftRecipe(foodId) {
+      const food = state.foods.find(f => f.id === foodId);
+      if (!food) return;
+
+      const defaultQty = (food.portions && food.portions.length > 0) ? food.portions[0].amount : 100;
+
+      state.draftRecipeIngredients.push({
+        foodId: food.id,
+        name: food.name,
+        unit: food.unit,
+        quantity: defaultQty,
+        per100: {
+          calories: Number(food.calories),
+          protein: Number(food.protein),
+          carbs: Number(food.carbs),
+          fat: Number(food.fat)
+        }
+      });
+
+      document.getElementById('recipe-ing-search').value = '';
+      document.getElementById('recipe-ing-search-results').style.display = 'none';
+      renderDraftRecipeIngredients();
+      renderRecipeNutritionPreview();
+    }
+
+    function renderDraftRecipeIngredients() {
+      const container = document.getElementById('recipe-ingredients-container');
+      if (state.draftRecipeIngredients.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="border:1px dashed var(--border); border-radius:var(--radius-sm);">Busca alimentos del catálogo para añadirlos como ingredientes.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.draftRecipeIngredients.map((ing, idx) => `
+        <div class="entry-row">
+          <div class="entry-row-top">
+            <div style="font-weight:700;">${escapeHTML(ing.name)}</div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeRecipeIngredient(${idx})">Quitar</button>
+          </div>
+          <div class="entry-row-controls">
+            <input type="text" class="num-input" inputmode="decimal"
+              value="${ing.quantity}"
+              oninput="updateRecipeIngredientQty(${idx}, this.value)">
+            <span style="font-weight:700;">${ing.unit}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateRecipeIngredientQty(idx, valStr) {
+      const val = parseDecimal(valStr);
+      if (state.draftRecipeIngredients[idx]) {
+        state.draftRecipeIngredients[idx].quantity = isNaN(val) ? 0 : val;
+        renderRecipeNutritionPreview();
+      }
+    }
+
+    function removeRecipeIngredient(idx) {
+      state.draftRecipeIngredients.splice(idx, 1);
+      renderDraftRecipeIngredients();
+      renderRecipeNutritionPreview();
+    }
+
+    function calculateRecipeNutrients() {
+      let totalCal = 0, totalPro = 0, totalCar = 0, totalFat = 0;
+      state.draftRecipeIngredients.forEach(ing => {
+        const qty = Number(ing.quantity) || 0;
+        const factor = qty / 100;
+        totalCal += ing.per100.calories * factor;
+        totalPro += ing.per100.protein * factor;
+        totalCar += ing.per100.carbs * factor;
+        totalFat += ing.per100.fat * factor;
+      });
+
+      const finalWeight = parseDecimal(document.getElementById('recipe-final-weight').value) || 0;
+      const per100g = finalWeight > 0
+        ? {
+            calories: (totalCal * 100) / finalWeight,
+            protein: (totalPro * 100) / finalWeight,
+            carbs: (totalCar * 100) / finalWeight,
+            fat: (totalFat * 100) / finalWeight
+          }
+        : { calories: 0, protein: 0, carbs: 0, fat: 0 };
+
+      return {
+        totals: { calories: totalCal, protein: totalPro, carbs: totalCar, fat: totalFat },
+        per100g,
+        finalWeight
+      };
+    }
+
+    function renderRecipeNutritionPreview() {
+      const { totals, per100g, finalWeight } = calculateRecipeNutrients();
+      document.getElementById('recipe-preview-total').textContent =
+        `Total plato: ${round1(totals.calories)} kcal | P: ${round1(totals.protein)} g | C: ${round1(totals.carbs)} g | G: ${round1(totals.fat)} g`;
+
+      if (finalWeight > 0) {
+        document.getElementById('recipe-preview-100g').textContent =
+          `Por 100 g (peso final ${finalWeight} g): ${round1(per100g.calories)} kcal | P: ${round1(per100g.protein)} g | C: ${round1(per100g.carbs)} g | G: ${round1(per100g.fat)} g`;
+      } else {
+        document.getElementById('recipe-preview-100g').textContent =
+          `Por 100 g: introduce un peso final real mayor que 0 g`;
+      }
+    }
+
+    function addRecipePortionRow(name = 'Ración', amount = '') {
+      const container = document.getElementById('recipe-portions-container');
+      const row = document.createElement('div');
+      row.className = 'entry-row recipe-portion-row';
+      row.innerHTML = `
+        <div class="entry-row-controls">
+          <input type="text" class="portion-name" placeholder="Nombre (ej. Ración)" value="${escapeHTML(name)}" style="flex:1;">
+          <input type="text" class="portion-amount num-input" inputmode="decimal" placeholder="Gramos" value="${amount}" style="width:90px;">
+          <span class="muted" style="font-weight:700;">g</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.recipe-portion-row').remove()">X</button>
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    async function saveRecipe() {
+      const name = document.getElementById('recipe-name').value.trim();
+      if (!name) {
+        showToast('Introduce el nombre de la receta.');
+        return;
+      }
+      if (state.draftRecipeIngredients.length === 0) {
+        showToast('Añade al menos un ingrediente a la receta.');
+        return;
+      }
+      for (const ing of state.draftRecipeIngredients) {
+        if (!ing.quantity || ing.quantity <= 0) {
+          showToast(`Indica una cantidad mayor que 0 para "${ing.name}".`);
+          return;
+        }
+      }
+
+      const { totals, per100g, finalWeight } = calculateRecipeNutrients();
+      if (!finalWeight || finalWeight <= 0) {
+        showToast('El peso final real del plato preparado debe ser mayor que 0 g.');
+        return;
+      }
+
+      const portions = [];
+      let invalidPortion = false;
+      document.querySelectorAll('#recipe-portions-container .recipe-portion-row').forEach(row => {
+        const pName = row.querySelector('.portion-name').value.trim();
+        const pAmount = parseDecimal(row.querySelector('.portion-amount').value);
+        if (pName || !isNaN(pAmount)) {
+          if (!pName || isNaN(pAmount) || pAmount <= 0) {
+            invalidPortion = true;
+          } else {
+            portions.push({ name: pName, amount: round1(pAmount) });
+          }
+        }
+      });
+
+      if (invalidPortion) {
+        showToast('Revisa las porciones habituales de la receta.');
+        return;
+      }
+
+      const recipeObj = {
+        id: state.editingRecipeId || generateId('recipe'),
+        name,
+        ingredients: state.draftRecipeIngredients.map(ing => ({
+          foodId: ing.foodId,
+          name: ing.name,
+          unit: ing.unit,
+          quantity: ing.quantity,
+          per100: { ...ing.per100 }
+        })),
+        finalWeight,
+        totals,
+        per100g,
+        portions,
+        updatedAt: Date.now()
+      };
+
+      await dbPut('recipes', recipeObj);
+      await loadAllDataFromDB();
+      showToast('Receta guardada');
+      navigateTo('recipes');
+    }
+
+    function confirmDeleteCurrentRecipe() {
+      if (!state.editingRecipeId) return;
+      showModal({
+        title: 'Eliminar receta',
+        body: '¿Seguro que deseas eliminar esta receta? Las comidas históricas que la hayan utilizado conservarán sus datos originales.',
+        buttons: [
+          {
+            label: 'Eliminar receta',
+            className: 'btn-danger-solid',
+            onClick: async () => {
+              await dbDelete('recipes', state.editingRecipeId);
+              await loadAllDataFromDB();
+              showToast('Receta eliminada');
+              navigateTo('recipes');
+            }
+          },
+          { label: 'Cancelar', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // 10. REGISTRO DE PESO Y GRÁFICO DE EVOLUCIÓN
+    // =========================================================================
+    function renderWeightView() {
+      if (!state.editingWeightId) {
+        document.getElementById('weight-form-title').textContent = 'Registrar peso';
+        document.getElementById('btn-cancel-weight-edit').style.display = 'none';
+        document.getElementById('weight-val-input').value = '';
+        document.getElementById('weight-date-input').value = getTodayCalendarYMD();
+      }
+
+      const sortedAsc = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+      const chartContainer = document.getElementById('weight-chart-container');
+      chartContainer.innerHTML = buildLineChartSVG(
+        sortedAsc.map(w => ({ date: w.date, value: Number(w.weight) })),
+        'kg',
+        'var(--primary)'
+      );
+
+      const sortedDesc = [...sortedAsc].reverse();
+      const listEl = document.getElementById('weight-history-list');
+      if (sortedDesc.length === 0) {
+        listEl.innerHTML = `<div class="card empty-state">Aún no hay registros de peso.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = sortedDesc.map(w => `
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">${w.weight} kg</div>
+            <div class="list-item-sub">${w.date}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="startWeightEdit('${w.id}')">Editar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteWeight('${w.id}')">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startWeightEdit(weightId) {
+      const item = state.weights.find(w => w.id === weightId);
+      if (!item) return;
+      state.editingWeightId = weightId;
+      document.getElementById('weight-form-title').textContent = 'Editar registro de peso';
+      document.getElementById('btn-cancel-weight-edit').style.display = 'inline-flex';
+      document.getElementById('weight-val-input').value = item.weight;
+      document.getElementById('weight-date-input').value = item.date;
+      window.scrollTo(0, 0);
+    }
+
+    function cancelWeightEdit() {
+      state.editingWeightId = null;
+      renderWeightView();
+    }
+
+    async function saveWeight() {
+      const weightVal = parseDecimal(document.getElementById('weight-val-input').value);
+      const dateVal = document.getElementById('weight-date-input').value;
+
+      if (isNaN(weightVal) || weightVal <= 0 || weightVal > 500) {
+        showToast('Introduce un peso válido en kilogramos.');
+        return;
+      }
+      if (!dateVal) {
+        showToast('Selecciona una fecha válida.');
+        return;
+      }
+
+      const obj = {
+        id: state.editingWeightId || generateId('weight'),
+        weight: round1(weightVal),
+        date: dateVal,
+        updatedAt: Date.now()
+      };
+
+      await dbPut('weights', obj);
+      await loadAllDataFromDB();
+      state.editingWeightId = null;
+      showToast('Peso guardado');
+      renderWeightView();
+    }
+
+    function confirmDeleteWeight(weightId) {
+      showModal({
+        title: 'Eliminar registro de peso',
+        body: '¿Seguro que deseas eliminar este registro del historial?',
+        buttons: [
+          {
+            label: 'Eliminar',
+            className: 'btn-danger-solid',
+            onClick: async () => {
+              await dbDelete('weights', weightId);
+              await loadAllDataFromDB();
+              if (state.editingWeightId === weightId) state.editingWeightId = null;
+              showToast('Registro eliminado');
+              renderWeightView();
+            }
+          },
+          { label: 'Cancelar', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // 11. ESTADÍSTICAS E HISTORIAL (SIN INVENTAR CEROS EN DÍAS AUSENTES)
+    // =========================================================================
+    function setStatsRange(range, btnEl) {
+      state.statsRange = range;
+      document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderStatsView();
+    }
+
+    function filterPointsByRange(points) {
+      if (state.statsRange === 'all') return points;
+      const days = Number(state.statsRange);
+      const cutoff = new Date();
+      cutoff.setHours(cutoff.getHours() - 4);
+      cutoff.setDate(cutoff.getDate() - (days - 1));
+      const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+      return points.filter(p => p.date >= cutoffStr);
+    }
+
+    function renderStatsView() {
+      const dailyMap = new Map();
+      state.meals.forEach(meal => {
+        const d = meal.nutritionalDate;
+        if (!dailyMap.has(d)) {
+          dailyMap.set(d, { date: d, calories: 0, protein: 0, carbs: 0, fat: 0 });
+        }
+        const entry = dailyMap.get(d);
+        entry.calories += Number(meal.totals.calories) || 0;
+        entry.protein += Number(meal.totals.protein) || 0;
+        entry.carbs += Number(meal.totals.carbs) || 0;
+        entry.fat += Number(meal.totals.fat) || 0;
+      });
+
+      const sortedDays = Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+      const filteredNutrition = filterPointsByRange(sortedDays);
+
+      const weightMap = new Map();
+      [...state.weights]
+        .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0))
+        .forEach(w => weightMap.set(w.date, { date: w.date, value: Number(w.weight) }));
+      const sortedWeights = Array.from(weightMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+      const filteredWeights = filterPointsByRange(sortedWeights);
+
+      const chartsConfig = [
+        {
+          title: 'Peso corporal (kg)',
+          unit: 'kg',
+          color: 'var(--primary)',
+          points: filteredWeights
+        },
+        {
+          title: 'Calorías diarias (kcal)',
+          unit: 'kcal',
+          color: 'var(--cal-color)',
+          points: filteredNutrition.map(d => ({ date: d.date, value: roundInt(d.calories) }))
+        },
+        {
+          title: 'Proteínas diarias (g)',
+          unit: 'g',
+          color: 'var(--pro-color)',
+          points: filteredNutrition.map(d => ({ date: d.date, value: round1(d.protein) }))
+        },
+        {
+          title: 'Carbohidratos diarios (g)',
+          unit: 'g',
+          color: 'var(--car-color)',
+          points: filteredNutrition.map(d => ({ date: d.date, value: round1(d.carbs) }))
+        },
+        {
+          title: 'Grasas diarias (g)',
+          unit: 'g',
+          color: 'var(--fat-color)',
+          points: filteredNutrition.map(d => ({ date: d.date, value: round1(d.fat) }))
+        }
+      ];
+
+      document.getElementById('stats-charts-container').innerHTML = chartsConfig.map(cfg => {
+        const count = cfg.points.length;
+        const avg = count > 0
+          ? round1(cfg.points.reduce((acc, p) => acc + p.value, 0) / count)
+          : null;
+        const subtitle = count > 0
+          ? `Promedio: ${avg} ${cfg.unit} (${count} ${count === 1 ? 'día con datos' : 'días con datos'})`
+          : 'Sin registros en este periodo';
+
+        return `
+          <div class="card">
+            <div class="card-title" style="margin-bottom:2px;">
+              <span>${cfg.title}</span>
+            </div>
+            <div class="muted" style="margin-bottom:8px;">${subtitle}</div>
+            <div class="chart-box">
+              ${buildLineChartSVG(cfg.points, cfg.unit, cfg.color)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildLineChartSVG(points, unit, strokeColor) {
+      if (!points || points.length === 0) {
+        return `<div class="empty-state" style="padding:18px 8px;">No hay datos suficientes para dibujar la gráfica.</div>`;
+      }
+
+      const width = 560;
+      const height = 175;
+      const padL = 44;
+      const padR = 16;
+      const padT = 18;
+      const padB = 28;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      const values = points.map(p => p.value);
+      let minVal = Math.min(...values);
+      let maxVal = Math.max(...values);
+
+      if (minVal === maxVal) {
+        minVal = Math.max(0, minVal - (minVal * 0.1 || 5));
+        maxVal = maxVal + (maxVal * 0.1 || 5);
+      } else {
+        const margin = (maxVal - minVal) * 0.12;
+        minVal = Math.max(0, minVal - margin);
+        maxVal = maxVal + margin;
+      }
+
+      const times = points.map(p => new Date(p.date + 'T12:00:00').getTime());
+      const minT = Math.min(...times);
+      const maxT = Math.max(...times);
+
+      const coords = points.map((p, idx) => {
+        const x = points.length === 1 || minT === maxT
+          ? padL + plotW / 2
+          : padL + ((times[idx] - minT) / (maxT - minT)) * plotW;
+        const y = padT + plotH - ((p.value - minVal) / (maxVal - minVal)) * plotH;
+        return { x, y, date: p.date, value: p.value };
+      });
+
+      const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const midVal = round1((minVal + maxVal) / 2);
+      const firstDateLabel = points[0].date.slice(5);
+      const lastDateLabel = points[points.length - 1].date.slice(5);
+
+      return `
+        <svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+          <line x1="${padL}" y1="${padT}" x2="${width - padR}" y2="${padT}" stroke="var(--border)" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${width - padR}" y2="${padT + plotH / 2}" stroke="var(--border)" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="var(--border)" />
+
+          <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11">${round1(maxVal)}</text>
+          <text x="${padL - 6}" y="${padT + plotH / 2 + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11">${midVal}</text>
+          <text x="${padL - 6}" y="${padT + plotH + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11">${round1(minVal)}</text>
+
+          ${coords.length > 1 ? `<polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />` : ''}
+
+          ${coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="${strokeColor}" stroke="var(--surface)" stroke-width="1.5" />`).join('')}
+
+          <text x="${padL}" y="${height - 6}" text-anchor="start" fill="var(--text-muted)" font-size="11">${firstDateLabel}</text>
+          ${points.length > 1 ? `<text x="${width - padR}" y="${height - 6}" text-anchor="end" fill="var(--text-muted)" font-size="11">${lastDateLabel}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 12. AJUSTES, TEMA PERSISTENTE Y COPIAS DE SEGURIDAD JSON
+    // =========================================================================
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+
+      try {
+        localStorage.setItem('nutritrack_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#111827' : '#0d9488');
+
+      // Sincronizar botón rápido de la cabecera
+      const sunIcon = document.getElementById('icon-theme-sun');
+      const moonIcon = document.getElementById('icon-theme-moon');
+      if (sunIcon && moonIcon) {
+        sunIcon.style.display = isDark ? 'block' : 'none';
+        moonIcon.style.display = isDark ? 'none' : 'block';
+      }
+
+      // Sincronizar botones en Ajustes
+      const lightBtn = document.getElementById('theme-light-btn');
+      const darkBtn = document.getElementById('theme-dark-btn');
+      if (lightBtn && darkBtn) {
+        lightBtn.className = `btn ${!isDark ? 'btn-primary' : 'btn-secondary'}`;
+        darkBtn.className = `btn ${isDark ? 'btn-primary' : 'btn-secondary'}`;
+      }
+    }
+
+    async function setTheme(theme) {
+      state.settings.theme = theme;
+      applyTheme(theme);
+      await persistSettings();
+      showToast(theme === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
+    }
+
+    async function toggleQuickTheme() {
+      const nextTheme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      await setTheme(nextTheme);
+    }
+
+    function renderSettingsView() {
+      applyTheme(state.settings.theme);
+      const g = state.settings.goals;
+      document.getElementById('goal-cal').value = g.calories;
+      document.getElementById('goal-pro').value = g.protein;
+      document.getElementById('goal-car').value = g.carbs;
+      document.getElementById('goal-fat').value = g.fat;
+
+      const p = state.settings.profile;
+      document.getElementById('prof-age').value = p.age || '';
+      document.getElementById('prof-height').value = p.height || '';
+      document.getElementById('prof-weight').value = p.weight || '';
+      document.getElementById('prof-sex').value = p.sex || 'male';
+      document.getElementById('prof-activity').value = p.activity || '1.55';
+      document.getElementById('prof-goal-type').value = p.goalType || 'maintain';
+    }
+
+    async function saveManualGoals() {
+      const calories = parseDecimal(document.getElementById('goal-cal').value);
+      const protein = parseDecimal(document.getElementById('goal-pro').value);
+      const carbs = parseDecimal(document.getElementById('goal-car').value);
+      const fat = parseDecimal(document.getElementById('goal-fat').value);
+
+      if (isNaN(calories) || calories <= 0 || [protein, carbs, fat].some(v => isNaN(v) || v < 0)) {
+        showToast('Introduce objetivos nutricionales válidos.');
+        return;
+      }
+
+      state.settings.goals = {
+        calories: roundInt(calories),
+        protein: round1(protein),
+        carbs: round1(carbs),
+        fat: round1(fat)
+      };
+
+      await persistSettings();
+      showToast('Objetivos nutricionales guardados');
+    }
+
+    function readProfileInputs() {
+      return {
+        age: document.getElementById('prof-age').value.trim(),
+        height: document.getElementById('prof-height').value.trim(),
+        weight: document.getElementById('prof-weight').value.trim(),
+        sex: document.getElementById('prof-sex').value,
+        activity: document.getElementById('prof-activity').value,
+        goalType: document.getElementById('prof-goal-type').value
+      };
+    }
+
+    async function saveProfileOnly() {
+      state.settings.profile = readProfileInputs();
+      await persistSettings();
+      showToast('Datos personales guardados');
+    }
+
+    async function calculateIndicativeGoals() {
+      const prof = readProfileInputs();
+      const age = parseDecimal(prof.age);
+      const height = parseDecimal(prof.height);
+      const weight = parseDecimal(prof.weight);
+      const activity = parseDecimal(prof.activity);
+
+      if ([age, height, weight].some(v => isNaN(v) || v <= 0)) {
+        showToast('Completa edad, altura y peso de referencia para calcular la estimación.');
+        return;
+      }
+
+      state.settings.profile = prof;
+      await persistSettings();
+
+      let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (prof.sex === 'female' ? -161 : 5);
+      let tdee = bmr * activity;
+
+      if (prof.goalType === 'lose') tdee *= 0.85;
+      if (prof.goalType === 'gain') tdee *= 1.12;
+
+      const estCalories = roundInt(tdee);
+      const estProtein = roundInt(weight * 1.8);
+      const estFat = roundInt((estCalories * 0.28) / 9);
+      const remainingCal = Math.max(0, estCalories - (estProtein * 4) - (estFat * 9));
+      const estCarbs = roundInt(remainingCal / 4);
+
+      showModal({
+        title: 'Estimación orientativa calculada',
+        body: `Valores orientativos (no son recomendación médica):\n\n• Calorías: ${estCalories} kcal\n• Proteínas: ${estProtein} g\n• Carbohidratos: ${estCarbs} g\n• Grasas: ${estFat} g\n\n¿Deseas reemplazar tus objetivos actuales por estos valores?`,
+        buttons: [
+          {
+            label: 'Aplicar y guardar estos objetivos',
+            className: 'btn-primary',
+            onClick: async () => {
+              state.settings.goals = {
+                calories: estCalories,
+                protein: estProtein,
+                carbs: estCarbs,
+                fat: estFat
+              };
+              await persistSettings();
+              renderSettingsView();
+              showToast('Objetivos actualizados');
+            }
+          },
+          { label: 'Mantener mis objetivos actuales', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    async function exportBackupJSON() {
+      await loadAllDataFromDB();
+      const backupPayload = {
+        app: 'NutriTrack',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          foods: state.foods,
+          recipes: state.recipes,
+          meals: state.meals,
+          weights: state.weights,
+          settings: state.settings
+        }
+      };
+
+      const jsonStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = getTodayCalendarYMD();
+      a.href = url;
+      a.download = `NutriTrack_Copia_${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Copia de seguridad descargada');
+    }
+
+    function handleImportFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!validateBackupPayload(parsed)) {
+            showModal({
+              title: 'Archivo no compatible',
+              body: 'El archivo seleccionado no es una copia de seguridad válida de NutriTrack o está dañado.\n\nNo se ha modificado ningún dato actual.',
+              buttons: [{ label: 'Entendido', className: 'btn-primary' }]
+            });
+            return;
+          }
+
+          const d = parsed.data;
+          const summary = [
+            `• Alimentos: ${d.foods.length}`,
+            `• Recetas: ${d.recipes.length}`,
+            `• Comidas registradas: ${d.meals.length}`,
+            `• Registros de peso: ${d.weights.length}`
+          ].join('\n');
+
+          showModal({
+            title: 'Importar copia de seguridad',
+            body: `Archivo verificado correctamente:\n${summary}\n\nElige cómo quieres importar:\n• Reemplazar: borra los datos actuales de este dispositivo y restaura exactamente la copia.\n• Combinar: mantiene tus datos actuales y añade o actualiza los registros de la copia.`,
+            buttons: [
+              {
+                label: 'Reemplazar datos actuales',
+                className: 'btn-danger-solid',
+                onClick: () => executeBackupImport(d, 'replace')
+              },
+              {
+                label: 'Combinar con datos actuales',
+                className: 'btn-primary',
+                onClick: () => executeBackupImport(d, 'merge')
+              },
+              { label: 'Cancelar', className: 'btn-secondary' }
+            ]
+          });
+        } catch (err) {
+          showModal({
+            title: 'Error de lectura',
+            body: 'El archivo JSON está dañado o tiene un formato incorrecto. Tus datos actuales permanecen intactos.',
+            buttons: [{ label: 'Cerrar', className: 'btn-primary' }]
+          });
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function validateBackupPayload(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      if (obj.app !== 'NutriTrack') return false;
+      if (!obj.data || typeof obj.data !== 'object') return false;
+      const d = obj.data;
+      if (!Array.isArray(d.foods) || !Array.isArray(d.recipes) || !Array.isArray(d.meals) || !Array.isArray(d.weights)) {
+        return false;
+      }
+      if (!d.settings || typeof d.settings !== 'object') return false;
+      return true;
+    }
+
+    async function executeBackupImport(backupData, mode) {
+      try {
+        if (mode === 'replace') {
+          await Promise.all([
+            dbClear('foods'),
+            dbClear('recipes'),
+            dbClear('meals'),
+            dbClear('weights')
+          ]);
+        }
+
+        for (const f of backupData.foods) {
+          if (f && f.id && f.name) await dbPut('foods', f);
+        }
+        for (const r of backupData.recipes) {
+          if (r && r.id && r.name) await dbPut('recipes', r);
+        }
+        for (const m of backupData.meals) {
+          if (m && m.id && m.nutritionalDate) await dbPut('meals', m);
+        }
+        for (const w of backupData.weights) {
+          if (w && w.id && w.date) await dbPut('weights', w);
+        }
+
+        if (mode === 'replace' && backupData.settings) {
+          await dbPut('settings', { key: 'main', value: backupData.settings });
+        }
+
+        await loadAllDataFromDB();
+        applyTheme(state.settings.theme);
+        renderSettingsView();
+        showToast(mode === 'replace' ? 'Copia restaurada por completo' : 'Datos combinados correctamente');
+      } catch (err) {
+        console.error('Error durante la importación:', err);
+        showToast('Ocurrió un error al importar los datos.');
+      }
+    }
+
+    function confirmClearProgress() {
+      showModal({
+        title: 'Borrar progreso',
+        body: 'Se eliminarán todas las comidas registradas y todo el historial de peso.\n\nSe conservarán tu catálogo de alimentos, tus platos/recetas y tus objetivos.\n\nEsta acción no se puede deshacer. ¿Deseas continuar?',
+        buttons: [
+          {
+            label: 'Sí, borrar progreso',
+            className: 'btn-danger-solid',
+            onClick: async () => {
+              await Promise.all([
+                dbClear('meals'),
+                dbClear('weights')
+              ]);
+              state.editingMealId = null;
+              state.draftMealItems = [];
+              state.editingWeightId = null;
+              state.selectedHomeDate = getNutritionalDate(new Date());
+              await loadAllDataFromDB();
+              renderSettingsView();
+              showToast('Progreso eliminado (alimentos y recetas conservados)');
+            }
+          },
+          { label: 'Cancelar', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    function confirmClearAllData() {
+      showModal({
+        title: 'Borrar todo',
+        body: 'ATENCIÓN: Se eliminarán TODOS los datos de la aplicación:\n• Comidas registradas\n• Historial de peso\n• Catálogo de alimentos\n• Platos compuestos y recetas\n\nEsta acción es irreversible. ¿Seguro que quieres borrarlo todo?',
+        buttons: [
+          {
+            label: 'Sí, borrar todo',
+            className: 'btn-danger-solid',
+            onClick: async () => {
+              await Promise.all([
+                dbClear('foods'),
+                dbClear('recipes'),
+                dbClear('meals'),
+                dbClear('weights')
+              ]);
+              state.editingFoodId = null;
+              state.editingMealId = null;
+              state.draftMealItems = [];
+              state.editingRecipeId = null;
+              state.draftRecipeIngredients = [];
+              state.editingWeightId = null;
+              state.selectedHomeDate = getNutritionalDate(new Date());
+              state.settings.goals = { calories: 2000, protein: 140, carbs: 220, fat: 65 };
+              state.settings.profile = { age: '', height: '', weight: '', sex: 'male', activity: '1.55', goalType: 'maintain' };
+              await persistSettings();
+              await loadAllDataFromDB();
+              renderSettingsView();
+              showToast('Todos los datos han sido eliminados');
+            }
+          },
+          { label: 'Cancelar', className: 'btn-secondary' }
+        ]
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
