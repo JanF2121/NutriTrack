@@ -11,7 +11,7 @@
   <title>NutriTrack</title>
   <link rel="manifest" id="pwa-manifest">
   <script>
-    // Aplicar el tema guardado inmediatamente antes del primer pintado para evitar destellos visuales
+    // Aplicar el tema e idioma guardados inmediatamente antes del primer pintado
     (function () {
       try {
         var savedTheme = localStorage.getItem('nutritrack_theme');
@@ -19,6 +19,10 @@
           document.documentElement.classList.add('dark');
           var meta = document.getElementById('meta-theme-color');
           if (meta) meta.setAttribute('content', '#111827');
+        }
+        var savedLang = localStorage.getItem('nutritrack_lang');
+        if (savedLang === 'ca' || savedLang === 'es') {
+          document.documentElement.lang = savedLang;
         }
       } catch (e) {}
     })();
@@ -187,6 +191,7 @@
       max-width: 640px;
       margin: 0 auto;
       padding: 14px;
+      touch-action: pan-y;
     }
 
     .view {
@@ -198,9 +203,27 @@
       display: block;
     }
 
+    .view.slide-from-right {
+      animation: slideFromRight 0.18s ease-out;
+    }
+
+    .view.slide-from-left {
+      animation: slideFromLeft 0.18s ease-out;
+    }
+
     @keyframes viewFade {
       from { opacity: 0.65; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideFromRight {
+      from { opacity: 0.7; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideFromLeft {
+      from { opacity: 0.7; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     /* Tarjetas y bloques */
@@ -909,7 +932,7 @@
       <div class="brand">NutriTrack</div>
     </div>
     <div class="header-actions">
-      <button type="button" class="header-btn icon-only" id="btn-quick-theme" onclick="toggleQuickTheme()" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro">
+      <button type="button" class="header-btn icon-only" id="btn-quick-theme" onclick="toggleQuickTheme()" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro" data-i18n-title="quick_theme_title">
         <svg id="icon-theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
         <svg id="icon-theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
       </button>
@@ -918,7 +941,7 @@
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        <span>Ajustes</span>
+        <span data-i18n="nav_settings">Ajustes</span>
       </button>
     </div>
   </header>
@@ -931,14 +954,14 @@
          ========================================== -->
     <section id="view-home" class="view active">
       <div class="date-bar">
-        <button type="button" class="date-btn" onclick="shiftHomeDate(-1)" aria-label="Día anterior">
+        <button type="button" class="date-btn" onclick="shiftHomeDate(-1)" aria-label="Día anterior" data-i18n-aria="prev_day">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
-        <div class="date-info" onclick="resetHomeDateToToday()" title="Volver a hoy">
+        <div class="date-info" onclick="resetHomeDateToToday()" title="Volver a hoy" data-i18n-title="back_to_today">
           <div class="date-label" id="home-date-label">Hoy</div>
-          <div class="date-sub" id="home-date-sub">Día nutricional (corte 04:00)</div>
+          <div class="date-sub" id="home-date-sub" data-i18n="nutritional_day_sub">Día nutricional (corte 04:00)</div>
         </div>
-        <button type="button" class="date-btn" onclick="shiftHomeDate(1)" aria-label="Día siguiente">
+        <button type="button" class="date-btn" onclick="shiftHomeDate(1)" aria-label="Día siguiente" data-i18n-aria="next_day">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
       </div>
@@ -954,24 +977,24 @@
           </div>
           <span id="home-weight-text">Peso: Sin registrar</span>
         </div>
-        <button type="button" class="btn btn-soft btn-sm" onclick="navigateTo('weight')">Registrar</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="navigateTo('weight')" data-i18n="btn_register">Registrar</button>
       </div>
 
       <!-- Dos acciones principales -->
       <div class="actions-row">
         <button type="button" class="btn btn-primary" onclick="openMealEditor(null)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <span>Nueva comida</span>
+          <span data-i18n="btn_new_meal">Nueva comida</span>
         </button>
         <button type="button" class="btn btn-secondary" onclick="openFoodEditor(null, true)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <span>Nuevo alimento</span>
+          <span data-i18n="btn_new_food">Nuevo alimento</span>
         </button>
       </div>
 
       <!-- Lista de comidas del día nutricional (más recientes primero) -->
       <div class="section-header">
-        <span>Comidas del día</span>
+        <span data-i18n="meals_of_day">Comidas del día</span>
         <span class="muted" id="home-meals-count">0 comidas</span>
       </div>
       <div id="home-meals-list"></div>
@@ -984,33 +1007,33 @@
       <div class="card">
         <div class="card-title">
           <span id="meal-editor-title">Nueva comida</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('home')">Cancelar</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('home')" data-i18n="btn_cancel">Cancelar</button>
         </div>
 
         <!-- Buscador rápido con foco automático -->
         <div class="form-group">
-          <label for="meal-search-input">Buscar alimento o receta</label>
-          <input type="text" id="meal-search-input" placeholder="Escribe para buscar..." autocomplete="off" oninput="renderMealSearchResults()">
+          <label for="meal-search-input" data-i18n="lbl_search_food_recipe">Buscar alimento o receta</label>
+          <input type="text" id="meal-search-input" placeholder="Escribe para buscar..." data-i18n-placeholder="ph_type_to_search" autocomplete="off" oninput="renderMealSearchResults()">
           <div id="meal-search-results" class="search-results" style="display:none;"></div>
         </div>
 
         <!-- Elementos añadidos a la comida -->
         <div class="form-group">
-          <label>Elementos de la comida</label>
+          <label data-i18n="lbl_meal_items">Elementos de la comida</label>
           <div id="meal-items-container"></div>
         </div>
 
         <!-- Fecha y hora manual -->
         <div class="form-group">
-          <label for="meal-datetime-input">Fecha y hora de la comida</label>
+          <label for="meal-datetime-input" data-i18n="lbl_meal_datetime">Fecha y hora de la comida</label>
           <input type="datetime-local" id="meal-datetime-input" onchange="updateMealNutritionalDayPreview()">
           <div class="muted" id="meal-nutritional-day-preview" style="margin-top:4px;"></div>
         </div>
 
-        <button type="button" class="btn btn-primary btn-block" onclick="saveCurrentMeal()">Guardar comida</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveCurrentMeal()" data-i18n="btn_save_meal">Guardar comida</button>
 
         <div id="meal-delete-wrapper" style="margin-top:10px; display:none;">
-          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentMeal()">Eliminar comida completa</button>
+          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentMeal()" data-i18n="btn_delete_meal_full">Eliminar comida completa</button>
         </div>
       </div>
     </section>
@@ -1020,12 +1043,12 @@
          ========================================== -->
     <section id="view-foods" class="view">
       <div class="card-title">
-        <span>Catálogo de alimentos</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openFoodEditor(null, false)">+ Nuevo alimento</button>
+        <span data-i18n="foods_catalog_title">Catálogo de alimentos</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openFoodEditor(null, false)" data-i18n="btn_plus_new_food">+ Nuevo alimento</button>
       </div>
 
       <div class="form-group">
-        <input type="text" id="foods-search-input" placeholder="Buscar alimento por nombre..." autocomplete="off" oninput="renderFoodsList()">
+        <input type="text" id="foods-search-input" placeholder="Buscar alimento por nombre..." data-i18n-placeholder="ph_search_food_name" autocomplete="off" oninput="renderFoodsList()">
       </div>
 
       <div id="foods-list"></div>
@@ -1036,19 +1059,19 @@
       <div class="card">
         <div class="card-title">
           <span id="food-editor-title">Nuevo alimento</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelFoodEditor()">Cancelar</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelFoodEditor()" data-i18n="btn_cancel">Cancelar</button>
         </div>
 
         <div class="form-group">
-          <label for="food-name">Nombre del alimento *</label>
-          <input type="text" id="food-name" placeholder="Ej. Arroz blanco" autocomplete="off">
+          <label for="food-name" data-i18n="lbl_food_name">Nombre del alimento *</label>
+          <input type="text" id="food-name" placeholder="Ej. Arroz blanco" data-i18n-placeholder="ph_food_name" autocomplete="off">
         </div>
 
         <div class="form-group">
-          <label for="food-unit">Unidad de referencia *</label>
+          <label for="food-unit" data-i18n="lbl_food_unit">Unidad de referencia *</label>
           <select id="food-unit" onchange="updateFoodUnitLabels()">
-            <option value="g">Gramos (g) — valores por cada 100 g</option>
-            <option value="ml">Mililitros (ml) — valores por cada 100 ml</option>
+            <option value="g" data-i18n="opt_unit_g">Gramos (g) — valores por cada 100 g</option>
+            <option value="ml" data-i18n="opt_unit_ml">Mililitros (ml) — valores por cada 100 ml</option>
           </select>
         </div>
 
@@ -1071,19 +1094,19 @@
           </div>
         </div>
 
-        <!-- Porciones habituales opcionales (precompletadas con "Ración") -->
+        <!-- Porciones habituales opcionales -->
         <div class="form-group">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <label style="margin:0;">Porciones habituales (opcional)</label>
-            <button type="button" class="btn btn-soft btn-sm" onclick="addFoodPortionRow('Ración', '')">+ Añadir porción</button>
+            <label style="margin:0;" data-i18n="lbl_portions_opt">Porciones habituales (opcional)</label>
+            <button type="button" class="btn btn-soft btn-sm" onclick="addFoodPortionRow(null, '')" data-i18n="btn_add_portion">+ Añadir porción</button>
           </div>
           <div id="food-portions-container"></div>
         </div>
 
-        <button type="button" class="btn btn-primary btn-block" onclick="saveFood()">Guardar alimento</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveFood()" data-i18n="btn_save_food">Guardar alimento</button>
 
         <div id="food-delete-wrapper" style="margin-top:10px; display:none;">
-          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentFood()">Eliminar alimento</button>
+          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentFood()" data-i18n="btn_delete_food">Eliminar alimento</button>
         </div>
       </div>
     </section>
@@ -1093,12 +1116,12 @@
          ========================================== -->
     <section id="view-recipes" class="view">
       <div class="card-title">
-        <span>Platos compuestos y recetas</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openRecipeEditor(null)">+ Nueva receta</button>
+        <span data-i18n="recipes_title">Platos compuestos y recetas</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openRecipeEditor(null)" data-i18n="btn_plus_new_recipe">+ Nueva receta</button>
       </div>
 
       <div class="form-group">
-        <input type="text" id="recipes-search-input" placeholder="Buscar receta..." autocomplete="off" oninput="renderRecipesList()">
+        <input type="text" id="recipes-search-input" placeholder="Buscar receta..." data-i18n-placeholder="ph_search_recipe" autocomplete="off" oninput="renderRecipesList()">
       </div>
 
       <div id="recipes-list"></div>
@@ -1109,57 +1132,57 @@
       <div class="card">
         <div class="card-title">
           <span id="recipe-editor-title">Nueva receta</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('recipes')">Cancelar</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('recipes')" data-i18n="btn_cancel">Cancelar</button>
         </div>
 
         <div class="form-group">
-          <label for="recipe-name">Nombre del plato o receta *</label>
-          <input type="text" id="recipe-name" placeholder="Ej. Macarrones con tomate y atún" autocomplete="off">
+          <label for="recipe-name" data-i18n="lbl_recipe_name">Nombre del plato o receta *</label>
+          <input type="text" id="recipe-name" placeholder="Ej. Macarrones con tomate y atún" data-i18n-placeholder="ph_recipe_name" autocomplete="off">
         </div>
 
         <!-- Buscador de ingredientes del catálogo -->
         <div class="form-group">
-          <label for="recipe-ing-search">Añadir ingredientes del catálogo</label>
-          <input type="text" id="recipe-ing-search" placeholder="Buscar alimento para añadir..." autocomplete="off" oninput="renderRecipeIngredientSearch()">
+          <label for="recipe-ing-search" data-i18n="lbl_add_ingredients">Añadir ingredientes del catálogo</label>
+          <input type="text" id="recipe-ing-search" placeholder="Buscar alimento para añadir..." data-i18n-placeholder="ph_search_ingredient" autocomplete="off" oninput="renderRecipeIngredientSearch()">
           <div id="recipe-ing-search-results" class="search-results" style="display:none;"></div>
         </div>
 
         <!-- Lista de ingredientes añadidos -->
         <div class="form-group">
-          <label>Ingredientes utilizados</label>
+          <label data-i18n="lbl_used_ingredients">Ingredientes utilizados</label>
           <div id="recipe-ingredients-container"></div>
         </div>
 
         <!-- Peso final real en gramos -->
         <div class="form-group">
-          <label for="recipe-final-weight">Peso final real del plato preparado (g) *</label>
-          <input type="text" id="recipe-final-weight" inputmode="decimal" placeholder="Ej. 450" oninput="renderRecipeNutritionPreview()">
-          <div class="muted" style="margin-top:4px;">Introduce el peso real una vez cocinado (no se asume la suma de ingredientes).</div>
+          <label for="recipe-final-weight" data-i18n="lbl_final_weight">Peso final real del plato preparado (g) *</label>
+          <input type="text" id="recipe-final-weight" inputmode="decimal" placeholder="Ej. 450" data-i18n-placeholder="ph_final_weight" oninput="renderRecipeNutritionPreview()">
+          <div class="muted" style="margin-top:4px;" data-i18n="help_final_weight">Introduce el peso real una vez cocinado (no se asume la suma de ingredientes).</div>
         </div>
 
         <!-- Resumen nutricional calculado -->
         <div class="card" style="background:var(--surface-alt); box-shadow:none; padding:12px;" id="recipe-nutrition-preview">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-            <span style="font-weight:700; font-size:13px;">Cálculo nutricional de la receta</span>
-            <button type="button" class="btn btn-soft btn-sm" id="btn-recalc-recipe" style="display:none;" onclick="recalculateCurrentRecipeFromCatalog()">Recalcular desde catálogo</button>
+            <span style="font-weight:700; font-size:13px;" data-i18n="recipe_calc_title">Cálculo nutricional de la receta</span>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-recalc-recipe" style="display:none;" onclick="recalculateCurrentRecipeFromCatalog()" data-i18n="btn_recalc_catalog">Recalcular desde catálogo</button>
           </div>
           <div class="muted" id="recipe-preview-total">Total plato: 0 kcal | P: 0 g | C: 0 g | G: 0 g</div>
           <div style="font-weight:700; font-size:13px; margin-top:4px; color:var(--primary-text);" id="recipe-preview-100g">Por 100 g: 0 kcal | P: 0 g | C: 0 g | G: 0 g</div>
         </div>
 
-        <!-- Porciones habituales de la receta (precompletadas con "Ración") -->
+        <!-- Porciones habituales de la receta -->
         <div class="form-group">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <label style="margin:0;">Porciones habituales en gramos (opcional)</label>
-            <button type="button" class="btn btn-soft btn-sm" onclick="addRecipePortionRow('Ración', '')">+ Añadir porción</button>
+            <label style="margin:0;" data-i18n="lbl_recipe_portions_opt">Porciones habituales en gramos (opcional)</label>
+            <button type="button" class="btn btn-soft btn-sm" onclick="addRecipePortionRow(null, '')" data-i18n="btn_add_portion">+ Añadir porción</button>
           </div>
           <div id="recipe-portions-container"></div>
         </div>
 
-        <button type="button" class="btn btn-primary btn-block" onclick="saveRecipe()">Guardar receta</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveRecipe()" data-i18n="btn_save_recipe">Guardar receta</button>
 
         <div id="recipe-delete-wrapper" style="margin-top:10px; display:none;">
-          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentRecipe()">Eliminar receta</button>
+          <button type="button" class="btn btn-danger btn-block" onclick="confirmDeleteCurrentRecipe()" data-i18n="btn_delete_recipe">Eliminar receta</button>
         </div>
       </div>
     </section>
@@ -1171,29 +1194,29 @@
       <div class="card">
         <div class="card-title">
           <span id="weight-form-title">Registrar peso</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-weight-edit" style="display:none;" onclick="cancelWeightEdit()">Cancelar edición</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-weight-edit" style="display:none;" onclick="cancelWeightEdit()" data-i18n="btn_cancel_edit">Cancelar edición</button>
         </div>
         <div class="grid-2">
           <div class="form-group" style="margin-bottom:0;">
-            <label for="weight-val-input">Peso (kg)</label>
-            <input type="text" id="weight-val-input" inputmode="decimal" placeholder="Ej. 70,5">
+            <label for="weight-val-input" data-i18n="lbl_weight_kg">Peso (kg)</label>
+            <input type="text" id="weight-val-input" inputmode="decimal" placeholder="Ej. 70,5" data-i18n-placeholder="ph_weight_kg">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label for="weight-date-input">Fecha</label>
+            <label for="weight-date-input" data-i18n="lbl_date">Fecha</label>
             <input type="date" id="weight-date-input">
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveWeight()">Guardar peso</button>
+        <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveWeight()" data-i18n="btn_save_weight">Guardar peso</button>
       </div>
 
       <!-- Gráfico de evolución del peso -->
       <div class="card">
-        <div class="card-title"><span>Evolución del peso</span></div>
+        <div class="card-title"><span data-i18n="weight_evolution_title">Evolución del peso</span></div>
         <div class="chart-box" id="weight-chart-container"></div>
       </div>
 
       <!-- Historial de peso -->
-      <div class="section-header"><span>Historial de registros</span></div>
+      <div class="section-header"><span data-i18n="weight_history_title">Historial de registros</span></div>
       <div id="weight-history-list"></div>
     </section>
 
@@ -1201,16 +1224,16 @@
          6. ESTADÍSTICAS E HISTORIAL
          ========================================== -->
     <section id="view-stats" class="view">
-      <div class="section-header"><span>Estadísticas e historial</span></div>
+      <div class="section-header"><span data-i18n="stats_title">Estadísticas e historial</span></div>
 
       <div class="filter-pills">
-        <button type="button" class="pill active" data-range="7" onclick="setStatsRange(7, this)">1 semana</button>
-        <button type="button" class="pill" data-range="30" onclick="setStatsRange(30, this)">1 mes</button>
-        <button type="button" class="pill" data-range="90" onclick="setStatsRange(90, this)">3 meses</button>
-        <button type="button" class="pill" data-range="all" onclick="setStatsRange('all', this)">Todo</button>
+        <button type="button" class="pill active" data-range="7" onclick="setStatsRange(7, this)" data-i18n="range_1w">1 semana</button>
+        <button type="button" class="pill" data-range="30" onclick="setStatsRange(30, this)" data-i18n="range_1m">1 mes</button>
+        <button type="button" class="pill" data-range="90" onclick="setStatsRange(90, this)" data-i18n="range_3m">3 meses</button>
+        <button type="button" class="pill" data-range="all" onclick="setStatsRange('all', this)" data-i18n="range_all">Todo</button>
       </div>
 
-      <div class="muted" style="margin-bottom:12px;">
+      <div class="muted" style="margin-bottom:12px;" data-i18n="stats_missing_days_note">
         Solo se muestran y promedian los días con registros reales. Los días sin datos no se contabilizan como cero.
       </div>
 
@@ -1221,113 +1244,122 @@
          7. AJUSTES Y COPIAS DE SEGURIDAD
          ========================================== -->
     <section id="view-settings" class="view">
+      <!-- Idioma -->
+      <div class="card">
+        <div class="card-title"><span data-i18n="settings_lang_title">Idioma</span></div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-secondary" id="lang-es-btn" onclick="setLanguage('es')">Español</button>
+          <button type="button" class="btn btn-secondary" id="lang-ca-btn" onclick="setLanguage('ca')">Català</button>
+        </div>
+      </div>
+
       <!-- Apariencia -->
       <div class="card">
-        <div class="card-title"><span>Apariencia</span></div>
+        <div class="card-title"><span data-i18n="settings_appearance_title">Apariencia</span></div>
         <div class="grid-2">
-          <button type="button" class="btn btn-secondary" id="theme-light-btn" onclick="setTheme('light')">Modo Claro</button>
-          <button type="button" class="btn btn-secondary" id="theme-dark-btn" onclick="setTheme('dark')">Modo Oscuro</button>
+          <button type="button" class="btn btn-secondary" id="theme-light-btn" onclick="setTheme('light')" data-i18n="theme_light">Modo Claro</button>
+          <button type="button" class="btn btn-secondary" id="theme-dark-btn" onclick="setTheme('dark')" data-i18n="theme_dark">Modo Oscuro</button>
         </div>
       </div>
 
       <!-- Objetivos nutricionales diarios -->
       <div class="card">
-        <div class="card-title"><span>Objetivos nutricionales diarios</span></div>
+        <div class="card-title"><span data-i18n="settings_goals_title">Objetivos nutricionales diarios</span></div>
         <div class="grid-2">
           <div class="form-group">
-            <label for="goal-cal">Calorías (kcal)</label>
+            <label for="goal-cal" data-i18n="lbl_goal_cal">Calorías (kcal)</label>
             <input type="text" id="goal-cal" inputmode="decimal">
           </div>
           <div class="form-group">
-            <label for="goal-pro">Proteínas (g)</label>
+            <label for="goal-pro" data-i18n="lbl_goal_pro">Proteínas (g)</label>
             <input type="text" id="goal-pro" inputmode="decimal">
           </div>
           <div class="form-group">
-            <label for="goal-car">Carbohidratos (g)</label>
+            <label for="goal-car" data-i18n="lbl_goal_car">Carbohidratos (g)</label>
             <input type="text" id="goal-car" inputmode="decimal">
           </div>
           <div class="form-group">
-            <label for="goal-fat">Grasas (g)</label>
+            <label for="goal-fat" data-i18n="lbl_goal_fat">Grasas (g)</label>
             <input type="text" id="goal-fat" inputmode="decimal">
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-block" onclick="saveManualGoals()">Guardar objetivos</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveManualGoals()" data-i18n="btn_save_goals">Guardar objetivos</button>
       </div>
 
       <!-- Datos personales y calculadora orientativa -->
       <div class="card">
-        <div class="card-title"><span>Datos personales y estimación</span></div>
-        <div class="notice-box">
+        <div class="card-title"><span data-i18n="settings_profile_title">Datos personales y estimación</span></div>
+        <div class="notice-box" data-i18n="profile_notice">
           Aviso: Las estimaciones calculadas a partir de tus datos personales son únicamente orientativas, no constituyen mediciones exactas ni recomendaciones médicas. Nunca sobrescribirán tus objetivos manuales sin tu confirmación.
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label for="prof-age">Edad (años)</label>
-            <input type="text" id="prof-age" inputmode="numeric" placeholder="Ej. 30">
+            <label for="prof-age" data-i18n="lbl_age">Edad (años)</label>
+            <input type="text" id="prof-age" inputmode="numeric" placeholder="Ej. 30" data-i18n-placeholder="ph_age">
           </div>
           <div class="form-group">
-            <label for="prof-height">Altura (cm)</label>
-            <input type="text" id="prof-height" inputmode="numeric" placeholder="Ej. 175">
+            <label for="prof-height" data-i18n="lbl_height">Altura (cm)</label>
+            <input type="text" id="prof-height" inputmode="numeric" placeholder="Ej. 175" data-i18n-placeholder="ph_height">
           </div>
           <div class="form-group">
-            <label for="prof-weight">Peso referencia (kg)</label>
-            <input type="text" id="prof-weight" inputmode="decimal" placeholder="Ej. 70,5">
+            <label for="prof-weight" data-i18n="lbl_ref_weight">Peso referencia (kg)</label>
+            <input type="text" id="prof-weight" inputmode="decimal" placeholder="Ej. 70,5" data-i18n-placeholder="ph_weight_kg">
           </div>
           <div class="form-group">
-            <label for="prof-sex">Sexo biológico (fórmula)</label>
+            <label for="prof-sex" data-i18n="lbl_sex">Sexo biológico (fórmula)</label>
             <select id="prof-sex">
-              <option value="male">Masculino</option>
-              <option value="female">Femenino</option>
+              <option value="male" data-i18n="opt_male">Masculino</option>
+              <option value="female" data-i18n="opt_female">Femenino</option>
             </select>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="prof-activity">Nivel de actividad física</label>
+          <label for="prof-activity" data-i18n="lbl_activity">Nivel de actividad física</label>
           <select id="prof-activity">
-            <option value="1.2">Sedentario (poco o ningún ejercicio)</option>
-            <option value="1.375">Ligera (ejercicio 1-3 días/semana)</option>
-            <option value="1.55">Moderada (ejercicio 3-5 días/semana)</option>
-            <option value="1.725">Alta (ejercicio 6-7 días/semana)</option>
-            <option value="1.9">Muy alta (trabajo físico o doble sesión)</option>
+            <option value="1.2" data-i18n="act_12">Sedentario (poco o ningún ejercicio)</option>
+            <option value="1.375" data-i18n="act_1375">Ligera (ejercicio 1-3 días/semana)</option>
+            <option value="1.55" data-i18n="act_155">Moderada (ejercicio 3-5 días/semana)</option>
+            <option value="1.725" data-i18n="act_1725">Alta (ejercicio 6-7 días/semana)</option>
+            <option value="1.9" data-i18n="act_19">Muy alta (trabajo físico o doble sesión)</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="prof-goal-type">Preferencia / objetivo</label>
+          <label for="prof-goal-type" data-i18n="lbl_goal_type">Preferencia / objetivo</label>
           <select id="prof-goal-type">
-            <option value="maintain">Mantener peso</option>
-            <option value="lose">Pérdida de grasa moderada</option>
-            <option value="gain">Ganancia muscular moderada</option>
+            <option value="maintain" data-i18n="goal_maintain">Mantener peso</option>
+            <option value="lose" data-i18n="goal_lose">Pérdida de grasa moderada</option>
+            <option value="gain" data-i18n="goal_gain">Ganancia muscular moderada</option>
           </select>
         </div>
 
         <div class="grid-2">
-          <button type="button" class="btn btn-secondary" onclick="saveProfileOnly()">Guardar perfil</button>
-          <button type="button" class="btn btn-soft" onclick="calculateIndicativeGoals()">Calcular objetivos orientativos</button>
+          <button type="button" class="btn btn-secondary" onclick="saveProfileOnly()" data-i18n="btn_save_profile">Guardar perfil</button>
+          <button type="button" class="btn btn-soft" onclick="calculateIndicativeGoals()" data-i18n="btn_calc_goals">Calcular objetivos orientativos</button>
         </div>
       </div>
 
       <!-- Copias de seguridad JSON -->
       <div class="card">
-        <div class="card-title"><span>Copias de seguridad (JSON)</span></div>
-        <p class="muted" style="margin-bottom:12px;">
+        <div class="card-title"><span data-i18n="settings_backup_title">Copias de seguridad (JSON)</span></div>
+        <p class="muted" style="margin-bottom:12px;" data-i18n="backup_desc">
           Exporta toda tu información (alimentos, porciones, recetas, comidas, historial de peso y ajustes) a un archivo JSON local para restaurarlo cuando quieras sin conexión.
         </p>
-        <button type="button" class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="exportBackupJSON()">Exportar copia de seguridad (JSON)</button>
+        <button type="button" class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="exportBackupJSON()" data-i18n="btn_export_json">Exportar copia de seguridad (JSON)</button>
         
         <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" onchange="handleImportFileSelected(event)">
-        <button type="button" class="btn btn-secondary btn-block" onclick="document.getElementById('import-file-input').click()">Importar copia de seguridad (JSON)</button>
+        <button type="button" class="btn btn-secondary btn-block" onclick="document.getElementById('import-file-input').click()" data-i18n="btn_import_json">Importar copia de seguridad (JSON)</button>
       </div>
 
       <!-- Gestión y borrado de datos -->
       <div class="card">
-        <div class="card-title"><span>Gestión y borrado de datos</span></div>
-        <p class="muted" style="margin-bottom:12px;">
+        <div class="card-title"><span data-i18n="settings_clear_title">Gestión y borrado de datos</span></div>
+        <p class="muted" style="margin-bottom:12px;" data-i18n="clear_desc">
           Elimina tu historial diario manteniendo tu catálogo, o reinicia la aplicación por completo. Te recomendamos exportar una copia de seguridad antes de borrar.
         </p>
-        <button type="button" class="btn btn-danger btn-block" style="margin-bottom:10px;" onclick="confirmClearProgress()">Borrar progreso</button>
-        <button type="button" class="btn btn-danger-solid btn-block" onclick="confirmClearAllData()">Borrar todo</button>
+        <button type="button" class="btn btn-danger btn-block" style="margin-bottom:10px;" onclick="confirmClearProgress()" data-i18n="btn_clear_progress">Borrar progreso</button>
+        <button type="button" class="btn btn-danger-solid btn-block" onclick="confirmClearAllData()" data-i18n="btn_clear_all">Borrar todo</button>
       </div>
     </section>
   </main>
@@ -1338,31 +1370,31 @@
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
       </div>
-      <span>Inicio</span>
+      <span data-i18n="nav_home">Inicio</span>
     </button>
     <button type="button" class="nav-item" id="nav-foods" onclick="navigateTo('foods')">
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
       </div>
-      <span>Alimentos</span>
+      <span data-i18n="nav_foods">Alimentos</span>
     </button>
     <button type="button" class="nav-item" id="nav-recipes" onclick="navigateTo('recipes')">
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
       </div>
-      <span>Recetas</span>
+      <span data-i18n="nav_recipes">Recetas</span>
     </button>
     <button type="button" class="nav-item" id="nav-weight" onclick="navigateTo('weight')">
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M12 7a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z"></path><line x1="12" y1="11" x2="14" y2="8"></line></svg>
       </div>
-      <span>Peso</span>
+      <span data-i18n="nav_weight">Peso</span>
     </button>
     <button type="button" class="nav-item" id="nav-stats" onclick="navigateTo('stats')">
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
       </div>
-      <span>Estadísticas</span>
+      <span data-i18n="nav_stats">Estadísticas</span>
     </button>
   </nav>
 
@@ -1376,6 +1408,525 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. INTERNACIONALIZACIÓN (ESPAÑOL / CATALÀ)
+    // =========================================================================
+    const I18N = {
+      es: {
+        quick_theme_title: 'Cambiar modo claro/oscuro',
+        nav_settings: 'Ajustes',
+        nav_home: 'Inicio',
+        nav_foods: 'Alimentos',
+        nav_recipes: 'Recetas',
+        nav_weight: 'Peso',
+        nav_stats: 'Estadísticas',
+        prev_day: 'Día anterior',
+        next_day: 'Día siguiente',
+        back_to_today: 'Volver a hoy',
+        today_prefix: 'Hoy',
+        yesterday_prefix: 'Ayer',
+        nutritional_day_sub: 'Día nutricional (corte 04:00)',
+        macro_calories: 'Calorías',
+        macro_protein: 'Proteínas',
+        macro_carbs: 'Carbohidratos',
+        macro_fat: 'Grasas',
+        goal_exceeded: 'Objetivo superado',
+        weight_unregistered: 'Peso: Sin registrar',
+        weight_value_label: 'Peso: {w} kg',
+        btn_register: 'Registrar',
+        btn_new_meal: 'Nueva comida',
+        btn_new_food: 'Nuevo alimento',
+        meals_of_day: 'Comidas del día',
+        meal_singular: 'comida',
+        meal_plural: 'comidas',
+        empty_meals_day: 'No hay comidas registradas en este día nutricional.',
+        edit_meal_title: 'Editar comida',
+        new_meal_title: 'Nueva comida',
+        btn_cancel: 'Cancelar',
+        lbl_search_food_recipe: 'Buscar alimento o receta',
+        ph_type_to_search: 'Escribe para buscar...',
+        lbl_meal_items: 'Elementos de la comida',
+        lbl_meal_datetime: 'Fecha y hora de la comida',
+        btn_save_meal: 'Guardar comida',
+        btn_delete_meal_full: 'Eliminar comida completa',
+        meal_day_preview: 'Asignada al día nutricional: {date} (corte a las 04:00)',
+        search_no_matches: 'Sin coincidencias en alimentos ni recetas',
+        badge_recipe: 'Receta',
+        search_add: '+ Añadir',
+        empty_draft_meal: 'Busca arriba y selecciona alimentos o recetas para añadirlos.',
+        opt_manual_qty: 'Cantidad manual ({unit})',
+        btn_remove: 'Quitar',
+        mult_tooltip: 'Multiplicador de porción o unidad (ej. 5 galletas = ×5)',
+        toast_meal_empty: 'Añade al menos un alimento o receta antes de guardar.',
+        toast_meal_invalid_qty: 'Introduce una cantidad válida mayor que 0 para "{name}".',
+        toast_meal_invalid_mult: 'Introduce un multiplicador válido mayor que 0 para "{name}".',
+        toast_invalid_datetime: 'La fecha y hora seleccionadas no son válidas.',
+        toast_meal_saved: 'Comida guardada',
+        modal_delete_meal_title: 'Eliminar comida',
+        modal_delete_meal_body: '¿Seguro que deseas eliminar esta comida registrada? Esta acción no se puede deshacer.',
+        btn_delete_meal: 'Eliminar comida',
+        toast_meal_deleted: 'Comida eliminada',
+        foods_catalog_title: 'Catálogo de alimentos',
+        btn_plus_new_food: '+ Nuevo alimento',
+        ph_search_food_name: 'Buscar alimento por nombre...',
+        empty_foods_list: 'No se encontraron alimentos. Pulsa "+ Nuevo alimento" para crear uno.',
+        per_100: 'Por 100 {unit}',
+        portions_inline: 'Porciones',
+        edit_food_title: 'Editar alimento',
+        lbl_food_name: 'Nombre del alimento *',
+        ph_food_name: 'Ej. Arroz blanco',
+        lbl_food_unit: 'Unidad de referencia *',
+        opt_unit_g: 'Gramos (g) — valores por cada 100 g',
+        opt_unit_ml: 'Mililitros (ml) — valores por cada 100 ml',
+        lbl_food_cal_unit: 'Calorías (kcal / 100 {unit}) *',
+        lbl_food_pro_unit: 'Proteínas (g / 100 {unit}) *',
+        lbl_food_car_unit: 'Carbohidratos (g / 100 {unit}) *',
+        lbl_food_fat_unit: 'Grasas (g / 100 {unit}) *',
+        lbl_portions_opt: 'Porciones habituales (opcional)',
+        btn_add_portion: '+ Añadir porción',
+        default_portion_name: 'Ración',
+        ph_portion_name: 'Nombre (ej. Ración)',
+        ph_portion_amount: 'Cant.',
+        btn_save_food: 'Guardar alimento',
+        btn_delete_food: 'Eliminar alimento',
+        toast_food_name_req: 'Introduce el nombre del alimento.',
+        toast_food_macros_req: 'Completa calorías y macronutrientes con valores válidos.',
+        toast_food_portions_invalid: 'Revisa las porciones habituales: indica nombre y cantidad mayor que 0.',
+        toast_food_saved: 'Alimento guardado',
+        toast_food_saved_recipes_1: 'Alimento guardado (1 receta actualizada)',
+        toast_food_saved_recipes_n: 'Alimento guardado ({n} recetas actualizadas)',
+        modal_delete_food_title: 'Eliminar alimento',
+        modal_delete_food_body: '¿Seguro que quieres eliminar este alimento del catálogo?\n\nLas comidas y recetas ya guardadas mantendrán sus valores nutricionales históricos intactos.',
+        toast_food_deleted: 'Alimento eliminado',
+        recipes_title: 'Platos compuestos y recetas',
+        btn_plus_new_recipe: '+ Nueva receta',
+        ph_search_recipe: 'Buscar receta...',
+        empty_recipes_list: 'No hay recetas guardadas. Pulsa "+ Nueva receta" para crear una.',
+        recipe_list_sub: 'Peso final: {weight} g · Por 100 g:',
+        edit_recipe_title: 'Editar receta',
+        new_recipe_title: 'Nueva receta',
+        lbl_recipe_name: 'Nombre del plato o receta *',
+        ph_recipe_name: 'Ej. Macarrones con tomate y atún',
+        lbl_add_ingredients: 'Añadir ingredientes del catálogo',
+        ph_search_ingredient: 'Buscar alimento para añadir...',
+        lbl_used_ingredients: 'Ingredientes utilizados',
+        lbl_final_weight: 'Peso final real del plato preparado (g) *',
+        ph_final_weight: 'Ej. 450',
+        help_final_weight: 'Introduce el peso real una vez cocinado (no se asume la suma de ingredientes).',
+        recipe_calc_title: 'Cálculo nutricional de la receta',
+        btn_recalc_catalog: 'Recalcular desde catálogo',
+        lbl_recipe_portions_opt: 'Porciones habituales en gramos (opcional)',
+        btn_save_recipe: 'Guardar receta',
+        btn_delete_recipe: 'Eliminar receta',
+        toast_recalc_ok: 'Ingredientes actualizados desde catálogo',
+        toast_recalc_none: 'No se encontraron cambios en el catálogo',
+        search_no_foods: 'No hay alimentos que coincidan',
+        empty_recipe_ingredients: 'Busca alimentos del catálogo para añadirlos como ingredientes.',
+        recipe_total_line: 'Total plato: {cal} kcal | P: {pro} g | C: {car} g | G: {fat} g',
+        recipe_100g_line: 'Por 100 g (peso final {weight} g): {cal} kcal | P: {pro} g | C: {car} g | G: {fat} g',
+        recipe_100g_empty: 'Por 100 g: introduce un peso final real mayor que 0 g',
+        ph_grams: 'Gramos',
+        toast_recipe_name_req: 'Introduce el nombre de la receta.',
+        toast_recipe_ing_req: 'Añade al menos un ingrediente a la receta.',
+        toast_recipe_ing_qty: 'Indica una cantidad mayor que 0 para "{name}".',
+        toast_recipe_weight_req: 'El peso final real del plato preparado debe ser mayor que 0 g.',
+        toast_recipe_portions_invalid: 'Revisa las porciones habituales de la receta.',
+        toast_recipe_saved: 'Receta guardada',
+        modal_delete_recipe_title: 'Eliminar receta',
+        modal_delete_recipe_body: '¿Seguro que deseas eliminar esta receta? Las comidas históricas que la hayan utilizado conservarán sus datos originales.',
+        toast_recipe_deleted: 'Receta eliminada',
+        weight_form_new: 'Registrar peso',
+        weight_form_edit: 'Editar registro de peso',
+        btn_cancel_edit: 'Cancelar edición',
+        lbl_weight_kg: 'Peso (kg)',
+        ph_weight_kg: 'Ej. 70,5',
+        lbl_date: 'Fecha',
+        btn_save_weight: 'Guardar peso',
+        weight_evolution_title: 'Evolución del peso',
+        weight_history_title: 'Historial de registros',
+        empty_weight_history: 'Aún no hay registros de peso.',
+        btn_edit: 'Editar',
+        btn_erase: 'Borrar',
+        toast_weight_invalid: 'Introduce un peso válido en kilogramos.',
+        toast_date_invalid: 'Selecciona una fecha válida.',
+        toast_weight_saved: 'Peso guardado',
+        modal_delete_weight_title: 'Eliminar registro de peso',
+        modal_delete_weight_body: '¿Seguro que deseas eliminar este registro del historial?',
+        btn_delete: 'Eliminar',
+        toast_weight_deleted: 'Registro eliminado',
+        stats_title: 'Estadísticas e historial',
+        range_1w: '1 semana',
+        range_1m: '1 mes',
+        range_3m: '3 meses',
+        range_all: 'Todo',
+        stats_missing_days_note: 'Solo se muestran y promedian los días con registros reales. Los días sin datos no se contabilizan como cero.',
+        chart_weight_title: 'Peso corporal (kg)',
+        chart_cal_title: 'Calorías diarias (kcal)',
+        chart_pro_title: 'Proteínas diarias (g)',
+        chart_car_title: 'Carbohidratos diarios (g)',
+        chart_fat_title: 'Grasas diarias (g)',
+        stats_avg_line: 'Promedio: {avg} {unit} ({count} {daysLabel})',
+        day_with_data: 'día con datos',
+        days_with_data: 'días con datos',
+        stats_no_records: 'Sin registros en este periodo',
+        chart_not_enough_data: 'No hay datos suficientes para dibujar la gráfica.',
+        settings_lang_title: 'Idioma',
+        toast_lang_changed: 'Idioma cambiado a Español',
+        settings_appearance_title: 'Apariencia',
+        theme_light: 'Modo Claro',
+        theme_dark: 'Modo Oscuro',
+        toast_theme_dark: 'Modo oscuro activado',
+        toast_theme_light: 'Modo claro activado',
+        settings_goals_title: 'Objetivos nutricionales diarios',
+        lbl_goal_cal: 'Calorías (kcal)',
+        lbl_goal_pro: 'Proteínas (g)',
+        lbl_goal_car: 'Carbohidratos (g)',
+        lbl_goal_fat: 'Grasas (g)',
+        btn_save_goals: 'Guardar objetivos',
+        toast_goals_invalid: 'Introduce objetivos nutricionales válidos.',
+        toast_goals_saved: 'Objetivos nutricionales guardados',
+        settings_profile_title: 'Datos personales y estimación',
+        profile_notice: 'Aviso: Las estimaciones calculadas a partir de tus datos personales son únicamente orientativas, no constituyen mediciones exactas ni recomendaciones médicas. Nunca sobrescribirán tus objetivos manuales sin tu confirmación.',
+        lbl_age: 'Edad (años)',
+        ph_age: 'Ej. 30',
+        lbl_height: 'Altura (cm)',
+        ph_height: 'Ej. 175',
+        lbl_ref_weight: 'Peso referencia (kg)',
+        lbl_sex: 'Sexo biológico (fórmula)',
+        opt_male: 'Masculino',
+        opt_female: 'Femenino',
+        lbl_activity: 'Nivel de actividad física',
+        act_12: 'Sedentario (poco o ningún ejercicio)',
+        act_1375: 'Ligera (ejercicio 1-3 días/semana)',
+        act_155: 'Moderada (ejercicio 3-5 días/semana)',
+        act_1725: 'Alta (ejercicio 6-7 días/semana)',
+        act_19: 'Muy alta (trabajo físico o doble sesión)',
+        lbl_goal_type: 'Preferencia / objetivo',
+        goal_maintain: 'Mantener peso',
+        goal_lose: 'Pérdida de grasa moderada',
+        goal_gain: 'Ganancia muscular moderada',
+        btn_save_profile: 'Guardar perfil',
+        btn_calc_goals: 'Calcular objetivos orientativos',
+        toast_profile_saved: 'Datos personales guardados',
+        toast_profile_incomplete: 'Completa edad, altura y peso de referencia para calcular la estimación.',
+        modal_calc_title: 'Estimación orientativa calculada',
+        modal_calc_body: 'Valores orientativos (no son recomendación médica):\n\n• Calorías: {cal} kcal\n• Proteínas: {pro} g\n• Carbohidratos: {car} g\n• Grasas: {fat} g\n\n¿Deseas reemplazar tus objetivos actuales por estos valores?',
+        btn_apply_goals: 'Aplicar y guardar estos objetivos',
+        btn_keep_goals: 'Mantener mis objetivos actuales',
+        toast_goals_updated: 'Objetivos actualizados',
+        settings_backup_title: 'Copias de seguridad (JSON)',
+        backup_desc: 'Exporta toda tu información (alimentos, porciones, recetas, comidas, historial de peso y ajustes) a un archivo JSON local para restaurarlo cuando quieras sin conexión.',
+        btn_export_json: 'Exportar copia de seguridad (JSON)',
+        btn_import_json: 'Importar copia de seguridad (JSON)',
+        toast_backup_downloaded: 'Copia de seguridad descargada',
+        modal_invalid_file_title: 'Archivo no compatible',
+        modal_invalid_file_body: 'El archivo seleccionado no es una copia de seguridad válida de NutriTrack o está dañado.\n\nNo se ha modificado ningún dato actual.',
+        btn_understood: 'Entendido',
+        modal_import_title: 'Importar copia de seguridad',
+        modal_import_body: 'Archivo verificado correctamente:\n• Alimentos: {foods}\n• Recetas: {recipes}\n• Comidas registradas: {meals}\n• Registros de peso: {weights}\n\nElige cómo quieres importar:\n• Reemplazar: borra los datos actuales de este dispositivo y restaura exactamente la copia.\n• Combinar: mantiene tus datos actuales y añade o actualiza los registros de la copia.',
+        btn_replace_data: 'Reemplazar datos actuales',
+        btn_merge_data: 'Combinar con datos actuales',
+        modal_read_error_title: 'Error de lectura',
+        modal_read_error_body: 'El archivo JSON está dañado o tiene un formato incorrecto. Tus datos actuales permanecen intactos.',
+        btn_close: 'Cerrar',
+        toast_backup_restored: 'Copia restaurada por completo',
+        toast_backup_merged: 'Datos combinados correctamente',
+        toast_import_error: 'Ocurrió un error al importar los datos.',
+        settings_clear_title: 'Gestión y borrado de datos',
+        clear_desc: 'Elimina tu historial diario manteniendo tu catálogo, o reinicia la aplicación por completo. Te recomendamos exportar una copia de seguridad antes de borrar.',
+        btn_clear_progress: 'Borrar progreso',
+        btn_clear_all: 'Borrar todo',
+        modal_clear_progress_title: 'Borrar progreso',
+        modal_clear_progress_body: 'Se eliminarán todas las comidas registradas y todo el historial de peso.\n\nSe conservarán tu catálogo de alimentos, tus platos/recetas y tus objetivos.\n\nEsta acción no se puede deshacer. ¿Deseas continuar?',
+        btn_confirm_clear_progress: 'Sí, borrar progreso',
+        toast_progress_cleared: 'Progreso eliminado (alimentos y recetas conservados)',
+        modal_clear_all_title: 'Borrar todo',
+        modal_clear_all_body: 'ATENCIÓN: Se eliminarán TODOS los datos de la aplicación:\n• Comidas registradas\n• Historial de peso\n• Catálogo de alimentos\n• Platos compuestos y recetas\n\nEsta acción es irreversible. ¿Seguro que quieres borrarlo todo?',
+        btn_confirm_clear_all: 'Sí, borrar todo',
+        toast_all_cleared: 'Todos los datos han sido eliminados'
+      },
+      ca: {
+        quick_theme_title: 'Canviar mode clar/fosc',
+        nav_settings: 'Ajustos',
+        nav_home: 'Inici',
+        nav_foods: 'Aliments',
+        nav_recipes: 'Receptes',
+        nav_weight: 'Pes',
+        nav_stats: 'Estadístiques',
+        prev_day: 'Dia anterior',
+        next_day: 'Dia següent',
+        back_to_today: 'Tornar a avui',
+        today_prefix: 'Avui',
+        yesterday_prefix: 'Ahir',
+        nutritional_day_sub: 'Dia nutricional (tall 04:00)',
+        macro_calories: 'Calories',
+        macro_protein: 'Proteïnes',
+        macro_carbs: 'Carbohidrats',
+        macro_fat: 'Greixos',
+        goal_exceeded: 'Objectiu superat',
+        weight_unregistered: 'Pes: Sense registrar',
+        weight_value_label: 'Pes: {w} kg',
+        btn_register: 'Registrar',
+        btn_new_meal: 'Nou àpat',
+        btn_new_food: 'Nou aliment',
+        meals_of_day: 'Àpats del dia',
+        meal_singular: 'àpat',
+        meal_plural: 'àpats',
+        empty_meals_day: 'No hi ha àpats registrats en aquest dia nutricional.',
+        edit_meal_title: 'Editar àpat',
+        new_meal_title: 'Nou àpat',
+        btn_cancel: 'Cancel·lar',
+        lbl_search_food_recipe: 'Cercar aliment o recepta',
+        ph_type_to_search: 'Escriu per cercar...',
+        lbl_meal_items: 'Elements de l\'àpat',
+        lbl_meal_datetime: 'Data i hora de l\'àpat',
+        btn_save_meal: 'Desar àpat',
+        btn_delete_meal_full: 'Eliminar àpat complet',
+        meal_day_preview: 'Assignat al dia nutricional: {date} (tall a les 04:00)',
+        search_no_matches: 'Sense coincidències en aliments ni receptes',
+        badge_recipe: 'Recepta',
+        search_add: '+ Afegir',
+        empty_draft_meal: 'Cerca a dalt i selecciona aliments o receptes per afegir-los.',
+        opt_manual_qty: 'Quantitat manual ({unit})',
+        btn_remove: 'Treure',
+        mult_tooltip: 'Multiplicador de porció o unitat (ex. 5 galetes = ×5)',
+        toast_meal_empty: 'Afegeix almenys un aliment o recepta abans de desar.',
+        toast_meal_invalid_qty: 'Introdueix una quantitat vàlida més gran que 0 per a "{name}".',
+        toast_meal_invalid_mult: 'Introdueix un multiplicador vàlid més gran que 0 per a "{name}".',
+        toast_invalid_datetime: 'La data i hora seleccionades no són vàlides.',
+        toast_meal_saved: 'Àpat desat',
+        modal_delete_meal_title: 'Eliminar àpat',
+        modal_delete_meal_body: 'Segur que vols eliminar aquest àpat registrat? Aquesta acció no es pot desfer.',
+        btn_delete_meal: 'Eliminar àpat',
+        toast_meal_deleted: 'Àpat eliminat',
+        foods_catalog_title: 'Catàleg d\'aliments',
+        btn_plus_new_food: '+ Nou aliment',
+        ph_search_food_name: 'Cercar aliment per nom...',
+        empty_foods_list: 'No s\'han trobat aliments. Prem "+ Nou aliment" per crear-ne un.',
+        per_100: 'Per 100 {unit}',
+        portions_inline: 'Porcions',
+        edit_food_title: 'Editar aliment',
+        lbl_food_name: 'Nom de l\'aliment *',
+        ph_food_name: 'Ex. Arròs blanc',
+        lbl_food_unit: 'Unitat de referència *',
+        opt_unit_g: 'Grams (g) — valors per cada 100 g',
+        opt_unit_ml: 'Mil·lilitres (ml) — valors per cada 100 ml',
+        lbl_food_cal_unit: 'Calories (kcal / 100 {unit}) *',
+        lbl_food_pro_unit: 'Proteïnes (g / 100 {unit}) *',
+        lbl_food_car_unit: 'Carbohidrats (g / 100 {unit}) *',
+        lbl_food_fat_unit: 'Greixos (g / 100 {unit}) *',
+        lbl_portions_opt: 'Porcions habituals (opcional)',
+        btn_add_portion: '+ Afegir porció',
+        default_portion_name: 'Ració',
+        ph_portion_name: 'Nom (ex. Ració)',
+        ph_portion_amount: 'Quant.',
+        btn_save_food: 'Desar aliment',
+        btn_delete_food: 'Eliminar aliment',
+        toast_food_name_req: 'Introdueix el nom de l\'aliment.',
+        toast_food_macros_req: 'Completa calories i macronutrients amb valors vàlids.',
+        toast_food_portions_invalid: 'Revisa les porcions habituals: indica nom i quantitat més gran que 0.',
+        toast_food_saved: 'Aliment desat',
+        toast_food_saved_recipes_1: 'Aliment desat (1 recepta actualitzada)',
+        toast_food_saved_recipes_n: 'Aliment desat ({n} receptes actualitzades)',
+        modal_delete_food_title: 'Eliminar aliment',
+        modal_delete_food_body: 'Segur que vols eliminar aquest aliment del catàleg?\n\nEls àpats i receptes ja desats mantindran els seus valors nutricionals històrics intactes.',
+        toast_food_deleted: 'Aliment eliminat',
+        recipes_title: 'Plats compostos i receptes',
+        btn_plus_new_recipe: '+ Nova recepta',
+        ph_search_recipe: 'Cercar recepta...',
+        empty_recipes_list: 'No hi ha receptes desades. Prem "+ Nova recepta" per crear-ne una.',
+        recipe_list_sub: 'Pes final: {weight} g · Per 100 g:',
+        edit_recipe_title: 'Editar recepta',
+        new_recipe_title: 'Nova recepta',
+        lbl_recipe_name: 'Nom del plat o recepta *',
+        ph_recipe_name: 'Ex. Macarrons amb tomàquet i tonyina',
+        lbl_add_ingredients: 'Afegir ingredients del catàleg',
+        ph_search_ingredient: 'Cercar aliment per afegir...',
+        lbl_used_ingredients: 'Ingredients utilitzats',
+        lbl_final_weight: 'Pes final real del plat preparat (g) *',
+        ph_final_weight: 'Ex. 450',
+        help_final_weight: 'Introdueix el pes real un cop cuinat (no s\'assumeix la suma d\'ingredients).',
+        recipe_calc_title: 'Càlcul nutricional de la recepta',
+        btn_recalc_catalog: 'Recalcular des del catàleg',
+        lbl_recipe_portions_opt: 'Porcions habituals en grams (opcional)',
+        btn_save_recipe: 'Desar recepta',
+        btn_delete_recipe: 'Eliminar recepta',
+        toast_recalc_ok: 'Ingredients actualitzats des del catàleg',
+        toast_recalc_none: 'No s\'han trobat canvis al catàleg',
+        search_no_foods: 'No hi ha aliments que coincideixin',
+        empty_recipe_ingredients: 'Cerca aliments del catàleg per afegir-los com a ingredients.',
+        recipe_total_line: 'Total plat: {cal} kcal | P: {pro} g | C: {car} g | G: {fat} g',
+        recipe_100g_line: 'Per 100 g (pes final {weight} g): {cal} kcal | P: {pro} g | C: {car} g | G: {fat} g',
+        recipe_100g_empty: 'Per 100 g: introdueix un pes final real més gran que 0 g',
+        ph_grams: 'Grams',
+        toast_recipe_name_req: 'Introdueix el nom de la recepta.',
+        toast_recipe_ing_req: 'Afegeix almenys un ingredient a la recepta.',
+        toast_recipe_ing_qty: 'Indica una quantitat més gran que 0 per a "{name}".',
+        toast_recipe_weight_req: 'El pes final real del plat preparat ha de ser més gran que 0 g.',
+        toast_recipe_portions_invalid: 'Revisa les porcions habituals de la recepta.',
+        toast_recipe_saved: 'Recepta desada',
+        modal_delete_recipe_title: 'Eliminar recepta',
+        modal_delete_recipe_body: 'Segur que vols eliminar aquesta recepta? Els àpats històrics que l\'hagin utilitzat conservaran les seves dades originals.',
+        toast_recipe_deleted: 'Recepta eliminada',
+        weight_form_new: 'Registrar pes',
+        weight_form_edit: 'Editar registre de pes',
+        btn_cancel_edit: 'Cancel·lar edició',
+        lbl_weight_kg: 'Pes (kg)',
+        ph_weight_kg: 'Ex. 70,5',
+        lbl_date: 'Data',
+        btn_save_weight: 'Desar pes',
+        weight_evolution_title: 'Evolució del pes',
+        weight_history_title: 'Historial de registres',
+        empty_weight_history: 'Encara no hi ha registres de pes.',
+        btn_edit: 'Editar',
+        btn_erase: 'Esborrar',
+        toast_weight_invalid: 'Introdueix un pes vàlid en quilograms.',
+        toast_date_invalid: 'Selecciona una data vàlida.',
+        toast_weight_saved: 'Pes desat',
+        modal_delete_weight_title: 'Eliminar registre de pes',
+        modal_delete_weight_body: 'Segur que vols eliminar aquest registre de l\'historial?',
+        btn_delete: 'Eliminar',
+        toast_weight_deleted: 'Registre eliminat',
+        stats_title: 'Estadístiques i historial',
+        range_1w: '1 setmana',
+        range_1m: '1 mes',
+        range_3m: '3 mesos',
+        range_all: 'Tot',
+        stats_missing_days_note: 'Només es mostren i es calcula la mitjana dels dies amb registres reals. Els dies sense dades no es comptabilitzen com a zero.',
+        chart_weight_title: 'Pes corporal (kg)',
+        chart_cal_title: 'Calories diàries (kcal)',
+        chart_pro_title: 'Proteïnes diàries (g)',
+        chart_car_title: 'Carbohidrats diaris (g)',
+        chart_fat_title: 'Greixos diaris (g)',
+        stats_avg_line: 'Mitjana: {avg} {unit} ({count} {daysLabel})',
+        day_with_data: 'dia amb dades',
+        days_with_data: 'dies amb dades',
+        stats_no_records: 'Sense registres en aquest període',
+        chart_not_enough_data: 'No hi ha prou dades per dibuixar la gràfica.',
+        settings_lang_title: 'Idioma',
+        toast_lang_changed: 'Idioma canviat a Català',
+        settings_appearance_title: 'Aparença',
+        theme_light: 'Mode Clar',
+        theme_dark: 'Mode Fosc',
+        toast_theme_dark: 'Mode fosc activat',
+        toast_theme_light: 'Mode clar activat',
+        settings_goals_title: 'Objectius nutricionals diaris',
+        lbl_goal_cal: 'Calories (kcal)',
+        lbl_goal_pro: 'Proteïnes (g)',
+        lbl_goal_car: 'Carbohidrats (g)',
+        lbl_goal_fat: 'Greixos (g)',
+        btn_save_goals: 'Desar objectius',
+        toast_goals_invalid: 'Introdueix objectius nutricionals vàlids.',
+        toast_goals_saved: 'Objectius nutricionals desats',
+        settings_profile_title: 'Dades personals i estimació',
+        profile_notice: 'Avís: Les estimacions calculades a partir de les teves dades personals són únicament orientatives, no constitueixen medicions exactes ni recomanacions mèdiques. Mai sobreescriuran els teus objectius manuals sense la teva confirmació.',
+        lbl_age: 'Edat (anys)',
+        ph_age: 'Ex. 30',
+        lbl_height: 'Alçada (cm)',
+        ph_height: 'Ex. 175',
+        lbl_ref_weight: 'Pes referència (kg)',
+        lbl_sex: 'Sexe biològic (fórmula)',
+        opt_male: 'Masculí',
+        opt_female: 'Femení',
+        lbl_activity: 'Nivell d\'activitat física',
+        act_12: 'Sedentari (poc o cap exercici)',
+        act_1375: 'Lleugera (exercici 1-3 dies/setmana)',
+        act_155: 'Moderada (exercici 3-5 dies/setmana)',
+        act_1725: 'Alta (exercici 6-7 dies/setmana)',
+        act_19: 'Molt alta (treball físic o doble sessió)',
+        lbl_goal_type: 'Preferència / objectiu',
+        goal_maintain: 'Mantenir pes',
+        goal_lose: 'Pèrdua de greix moderada',
+        goal_gain: 'Guany muscular moderat',
+        btn_save_profile: 'Desar perfil',
+        btn_calc_goals: 'Calcular objectius orientatius',
+        toast_profile_saved: 'Dades personals desades',
+        toast_profile_incomplete: 'Completa edat, alçada i pes de referència per calcular l\'estimació.',
+        modal_calc_title: 'Estimació orientativa calculada',
+        modal_calc_body: 'Valors orientatius (no són recomanació mèdica):\n\n• Calories: {cal} kcal\n• Proteïnes: {pro} g\n• Carbohidrats: {car} g\n• Greixos: {fat} g\n\nVols reemplaçar els teus objectius actuals per aquests valors?',
+        btn_apply_goals: 'Aplicar i desar aquests objectius',
+        btn_keep_goals: 'Mantenir els meus objectius actuals',
+        toast_goals_updated: 'Objectius actualitzats',
+        settings_backup_title: 'Còpies de seguretat (JSON)',
+        backup_desc: 'Exporta tota la teva informació (aliments, porcions, receptes, àpats, historial de pes i ajustos) a un fitxer JSON local per restaurar-lo quan vulguis sense connexió.',
+        btn_export_json: 'Exportar còpia de seguretat (JSON)',
+        btn_import_json: 'Importar còpia de seguretat (JSON)',
+        toast_backup_downloaded: 'Còpia de seguretat descarregada',
+        modal_invalid_file_title: 'Fitxer no compatible',
+        modal_invalid_file_body: 'El fitxer seleccionat no és una còpia de seguretat vàlida de NutriTrack o està malmès.\n\nNo s\'ha modificat cap dada actual.',
+        btn_understood: 'Entès',
+        modal_import_title: 'Importar còpia de seguretat',
+        modal_import_body: 'Fitxer verificat correctament:\n• Aliments: {foods}\n• Receptes: {recipes}\n• Àpats registrats: {meals}\n• Registres de pes: {weights}\n\nTria com vols importar:\n• Reemplaçar: esborra les dades actuals d\'aquest dispositiu i restaura exactament la còpia.\n• Combinar: manté les teves dades actuals i afegeix o actualitza els registres de la còpia.',
+        btn_replace_data: 'Reemplaçar dades actuals',
+        btn_merge_data: 'Combinar amb dades actuals',
+        modal_read_error_title: 'Error de lectura',
+        modal_read_error_body: 'El fitxer JSON està malmès o té un format incorrecte. Les teves dades actuals romanen intactes.',
+        btn_close: 'Tancar',
+        toast_backup_restored: 'Còpia restaurada per complet',
+        toast_backup_merged: 'Dades combinades correctament',
+        toast_import_error: 'S\'ha produït un error en importar les dades.',
+        settings_clear_title: 'Gestió i esborrat de dades',
+        clear_desc: 'Elimina el teu historial diari mantenint el teu catàleg, o reinicia l\'aplicació per complet. Et recomanem exportar una còpia de seguretat abans d\'esborrar.',
+        btn_clear_progress: 'Esborrar progrés',
+        btn_clear_all: 'Esborrar-ho tot',
+        modal_clear_progress_title: 'Esborrar progrés',
+        modal_clear_progress_body: 'S\'eliminaran tots els àpats registrats i tot l\'historial de pes.\n\nEs conservaran el teu catàleg d\'aliments, els teus plats/receptes i els teus objectius.\n\nAquesta acció no es pot desfer. Vols continuar?',
+        btn_confirm_clear_progress: 'Sí, esborrar progrés',
+        toast_progress_cleared: 'Progrés eliminat (aliments i receptes conservats)',
+        modal_clear_all_title: 'Esborrar-ho tot',
+        modal_clear_all_body: 'ATENCIÓ: S\'eliminaran TOTES les dades de l\'aplicació:\n• Àpats registrats\n• Historial de pes\n• Catàleg d\'aliments\n• Plats compostos i receptes\n\nAquesta acció és irreversible. Segur que vols esborrar-ho tot?',
+        btn_confirm_clear_all: 'Sí, esborrar-ho tot',
+        toast_all_cleared: 'Totes les dades s\'han eliminat'
+      }
+    };
+
+    function getInitialLang() {
+      try {
+        const l = localStorage.getItem('nutritrack_lang');
+        if (l === 'ca' || l === 'es') return l;
+      } catch (e) {}
+      return 'es';
+    }
+
+    function t(key, vars) {
+      const lang = (state && state.settings && state.settings.lang) ? state.settings.lang : getInitialLang();
+      const dict = I18N[lang] || I18N.es;
+      let str = dict[key] !== undefined ? dict[key] : (I18N.es[key] !== undefined ? I18N.es[key] : key);
+      if (vars && typeof vars === 'object') {
+        Object.keys(vars).forEach(k => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), vars[k]);
+        });
+      }
+      return str;
+    }
+
+    function applyTranslations() {
+      const lang = state.settings.lang || 'es';
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const val = t(el.getAttribute('data-i18n-title'));
+        el.setAttribute('title', val);
+        if (el.hasAttribute('aria-label')) el.setAttribute('aria-label', val);
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+      });
+
+      const esBtn = document.getElementById('lang-es-btn');
+      const caBtn = document.getElementById('lang-ca-btn');
+      if (esBtn && caBtn) {
+        esBtn.className = `btn ${lang === 'es' ? 'btn-primary' : 'btn-secondary'}`;
+        caBtn.className = `btn ${lang === 'ca' ? 'btn-primary' : 'btn-secondary'}`;
+      }
+    }
+
     // =========================================================================
     // 2. CAPA DE BASE DE DATOS LOCAL (INDEXEDDB + RESPALDO EN LOCALSTORAGE)
     // =========================================================================
@@ -1585,15 +2136,16 @@
 
       const [y, m, d] = ymd.split('-').map(Number);
       const localDate = new Date(y, m - 1, d);
-      const formatted = localDate.toLocaleDateString('es-ES', {
+      const locale = (state && state.settings && state.settings.lang === 'ca') ? 'ca-ES' : 'es-ES';
+      const formatted = localDate.toLocaleDateString(locale, {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
         year: 'numeric'
       });
 
-      if (ymd === todayYmd) return `Hoy · ${formatted}`;
-      if (ymd === yesterdayYmd) return `Ayer · ${formatted}`;
+      if (ymd === todayYmd) return `${t('today_prefix')} · ${formatted}`;
+      if (ymd === yesterdayYmd) return `${t('yesterday_prefix')} · ${formatted}`;
       return formatted;
     }
 
@@ -1629,10 +2181,12 @@
       meals: [],
       weights: [],
       settings: {
+        lang: getInitialLang(),
         theme: getInitialTheme(),
         goals: { calories: 2000, protein: 140, carbs: 220, fat: 65 },
         profile: { age: '', height: '', weight: '', sex: 'male', activity: '1.55', goalType: 'maintain' }
       },
+      currentView: 'home',
       selectedHomeDate: getNutritionalDate(new Date()),
       editingFoodId: null,
       foodReturnToMeal: false,
@@ -1728,7 +2282,78 @@
       await openDatabase();
       await loadAllDataFromDB();
       applyTheme(state.settings.theme || getInitialTheme());
+      applyTranslations();
+      initSwipeNavigation();
       renderHome();
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN POR DESLIZAMIENTO LATERAL ENTRE LAS 5 PESTAÑAS INFERIORES
+    // =========================================================================
+    const MAIN_BOTTOM_TABS = ['home', 'foods', 'recipes', 'weight', 'stats'];
+
+    function initSwipeNavigation() {
+      let touchStartX = null;
+      let touchStartY = null;
+      let touchStartTime = 0;
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+          touchStartX = null;
+          return;
+        }
+        // Solo activar en las 5 vistas principales y cuando no haya un modal abierto
+        if (!MAIN_BOTTOM_TABS.includes(state.currentView)) {
+          touchStartX = null;
+          return;
+        }
+        const modal = document.getElementById('app-modal');
+        if (modal && modal.classList.contains('open')) {
+          touchStartX = null;
+          return;
+        }
+        // Ignorar gestos iniciados sobre campos de entrada
+        if (e.target && e.target.closest('input, textarea, select')) {
+          touchStartX = null;
+          return;
+        }
+
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        const elapsed = Date.now() - touchStartTime;
+
+        touchStartX = null;
+        touchStartY = null;
+
+        // Validar que sea un deslizamiento horizontal claro (mín. 55px y predominio horizontal)
+        if (elapsed > 700) return;
+        if (Math.abs(deltaX) < 55) return;
+        if (Math.abs(deltaX) <= Math.abs(deltaY) * 1.5) return;
+
+        const currentIdx = MAIN_BOTTOM_TABS.indexOf(state.currentView);
+        if (currentIdx === -1) return;
+
+        if (deltaX < 0 && currentIdx < MAIN_BOTTOM_TABS.length - 1) {
+          // Deslizar hacia la izquierda -> avanzar a la pestaña siguiente
+          navigateTo(MAIN_BOTTOM_TABS[currentIdx + 1], 'from-right');
+        } else if (deltaX > 0 && currentIdx > 0) {
+          // Deslizar hacia la derecha -> retroceder a la pestaña anterior
+          navigateTo(MAIN_BOTTOM_TABS[currentIdx - 1], 'from-left');
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchcancel', () => {
+        touchStartX = null;
+        touchStartY = null;
+      }, { passive: true });
     }
 
     async function loadAllDataFromDB() {
@@ -1747,13 +2372,16 @@
 
       if (savedSettings && savedSettings.value) {
         const persistedTheme = savedSettings.value.theme || getInitialTheme();
+        const persistedLang = savedSettings.value.lang || getInitialLang();
         state.settings = {
+          lang: persistedLang,
           theme: persistedTheme,
           goals: Object.assign({ calories: 2000, protein: 140, carbs: 220, fat: 65 }, savedSettings.value.goals || {}),
           profile: Object.assign({ age: '', height: '', weight: '', sex: 'male', activity: '1.55', goalType: 'maintain' }, savedSettings.value.profile || {})
         };
         try {
           localStorage.setItem('nutritrack_theme', persistedTheme);
+          localStorage.setItem('nutritrack_lang', persistedLang);
         } catch (e) {}
       }
     }
@@ -1761,14 +2389,22 @@
     async function persistSettings() {
       try {
         localStorage.setItem('nutritrack_theme', state.settings.theme);
+        localStorage.setItem('nutritrack_lang', state.settings.lang);
       } catch (e) {}
       await dbPut('settings', { key: 'main', value: state.settings });
     }
 
-    function navigateTo(viewName) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    function navigateTo(viewName, slideDir = null) {
+      state.currentView = viewName;
+      document.querySelectorAll('.view').forEach(v => {
+        v.classList.remove('active', 'slide-from-right', 'slide-from-left');
+      });
       const target = document.getElementById(`view-${viewName}`);
-      if (target) target.classList.add('active');
+      if (target) {
+        target.classList.add('active');
+        if (slideDir === 'from-right') target.classList.add('slide-from-right');
+        if (slideDir === 'from-left') target.classList.add('slide-from-left');
+      }
 
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       const navBtn = document.getElementById(`nav-${viewName}`);
@@ -1829,10 +2465,10 @@
 
       const goals = state.settings.goals;
       const ringsData = [
-        { title: 'Calorías', current: roundInt(totalCal), target: roundInt(goals.calories), unit: 'kcal', color: 'var(--cal-color)' },
-        { title: 'Proteínas', current: round1(totalPro), target: round1(goals.protein), unit: 'g', color: 'var(--pro-color)' },
-        { title: 'Carbohidratos', current: round1(totalCar), target: round1(goals.carbs), unit: 'g', color: 'var(--car-color)' },
-        { title: 'Grasas', current: round1(totalFat), target: round1(goals.fat), unit: 'g', color: 'var(--fat-color)' }
+        { title: t('macro_calories'), current: roundInt(totalCal), target: roundInt(goals.calories), unit: 'kcal', color: 'var(--cal-color)' },
+        { title: t('macro_protein'), current: round1(totalPro), target: round1(goals.protein), unit: 'g', color: 'var(--pro-color)' },
+        { title: t('macro_carbs'), current: round1(totalCar), target: round1(goals.carbs), unit: 'g', color: 'var(--car-color)' },
+        { title: t('macro_fat'), current: round1(totalFat), target: round1(goals.fat), unit: 'g', color: 'var(--fat-color)' }
       ];
 
       const radius = 41;
@@ -1865,7 +2501,7 @@
               <span class="macro-dot" style="background:${strokeColor};"></span>
               <span>${item.title}</span>
             </div>
-            ${isOver ? '<div class="ring-over-badge">Objetivo superado</div>' : ''}
+            ${isOver ? `<div class="ring-over-badge">${t('goal_exceeded')}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1879,23 +2515,25 @@
       });
       const weightTextEl = document.getElementById('home-weight-text');
       if (sortedWeights.length > 0) {
-        weightTextEl.textContent = `Peso: ${sortedWeights[0].weight} kg`;
+        weightTextEl.textContent = t('weight_value_label', { w: sortedWeights[0].weight });
       } else {
-        weightTextEl.textContent = 'Peso: Sin registrar';
+        weightTextEl.textContent = t('weight_unregistered');
       }
 
       // Lista de comidas del día nutricional (más recientes arriba)
-      document.getElementById('home-meals-count').textContent = `${dayMeals.length} ${dayMeals.length === 1 ? 'comida' : 'comidas'}`;
+      const countWord = dayMeals.length === 1 ? t('meal_singular') : t('meal_plural');
+      document.getElementById('home-meals-count').textContent = `${dayMeals.length} ${countWord}`;
       const listEl = document.getElementById('home-meals-list');
 
       if (dayMeals.length === 0) {
-        listEl.innerHTML = `<div class="card empty-state">No hay comidas registradas en este día nutricional.</div>`;
+        listEl.innerHTML = `<div class="card empty-state">${t('empty_meals_day')}</div>`;
         return;
       }
 
+      const locale = state.settings.lang === 'ca' ? 'ca-ES' : 'es-ES';
       listEl.innerHTML = dayMeals.map(meal => {
         const dt = new Date(meal.timestamp);
-        const timeStr = dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const timeStr = dt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
         const summaryNames = meal.items.map(it => {
           const mult = (it.multiplier && it.multiplier !== 1) ? ` ×${round1(it.multiplier)}` : '';
           const totalQty = round1((it.baseQuantity !== undefined ? it.baseQuantity : it.quantity) * (it.multiplier || 1));
@@ -1925,26 +2563,27 @@
     // 7. CATÁLOGO DE ALIMENTOS Y PROPAGACIÓN AUTOMÁTICA A RECETAS
     // =========================================================================
     function renderFoodsList() {
+      const locale = state.settings.lang === 'ca' ? 'ca' : 'es';
       const q = normalizeText(document.getElementById('foods-search-input').value);
       const filtered = state.foods
         .filter(f => !q || normalizeText(f.name).includes(q))
-        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        .sort((a, b) => a.name.localeCompare(b.name, locale));
 
       const container = document.getElementById('foods-list');
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="card empty-state">No se encontraron alimentos. Pulsa "+ Nuevo alimento" para crear uno.</div>`;
+        container.innerHTML = `<div class="card empty-state">${t('empty_foods_list')}</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(f => {
         const portionsText = (f.portions && f.portions.length > 0)
-          ? ` · Porciones: ${f.portions.map(p => `${p.name} (${p.amount} ${f.unit})`).join(', ')}`
+          ? ` · ${t('portions_inline')}: ${f.portions.map(p => `${p.name} (${p.amount} ${f.unit})`).join(', ')}`
           : '';
         return `
           <div class="list-item clickable" onclick="openFoodEditor('${f.id}', false)">
             <div class="list-item-main">
               <div class="list-item-title">${escapeHTML(f.name)}</div>
-              <div class="list-item-sub">Por 100 ${f.unit}: <strong>${f.calories} kcal</strong> · P: ${f.protein}g · C: ${f.carbs}g · G: ${f.fat}g${escapeHTML(portionsText)}</div>
+              <div class="list-item-sub">${t('per_100', { unit: f.unit })}: <strong>${f.calories} kcal</strong> · P: ${f.protein}g · C: ${f.carbs}g · G: ${f.fat}g${escapeHTML(portionsText)}</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
@@ -1964,7 +2603,7 @@
       if (foodId) {
         const food = state.foods.find(f => f.id === foodId);
         if (!food) return;
-        titleEl.textContent = 'Editar alimento';
+        titleEl.textContent = t('edit_food_title');
         document.getElementById('food-name').value = food.name;
         document.getElementById('food-unit').value = food.unit;
         document.getElementById('food-cal').value = food.calories;
@@ -1974,7 +2613,7 @@
         (food.portions || []).forEach(p => addFoodPortionRow(p.name, p.amount));
         deleteWrap.style.display = 'block';
       } else {
-        titleEl.textContent = 'Nuevo alimento';
+        titleEl.textContent = t('btn_new_food');
         document.getElementById('food-name').value = '';
         document.getElementById('food-unit').value = 'g';
         document.getElementById('food-cal').value = '';
@@ -1999,26 +2638,27 @@
 
     function updateFoodUnitLabels() {
       const unit = document.getElementById('food-unit').value;
-      document.getElementById('lbl-food-cal').textContent = `Calorías (kcal / 100 ${unit}) *`;
-      document.getElementById('lbl-food-pro').textContent = `Proteínas (g / 100 ${unit}) *`;
-      document.getElementById('lbl-food-car').textContent = `Carbohidratos (g / 100 ${unit}) *`;
-      document.getElementById('lbl-food-fat').textContent = `Grasas (g / 100 ${unit}) *`;
+      document.getElementById('lbl-food-cal').textContent = t('lbl_food_cal_unit', { unit });
+      document.getElementById('lbl-food-pro').textContent = t('lbl_food_pro_unit', { unit });
+      document.getElementById('lbl-food-car').textContent = t('lbl_food_car_unit', { unit });
+      document.getElementById('lbl-food-fat').textContent = t('lbl_food_fat_unit', { unit });
       document.querySelectorAll('.portion-unit-tag').forEach(el => {
         el.textContent = unit;
       });
     }
 
-    function addFoodPortionRow(name = 'Ración', amount = '') {
+    function addFoodPortionRow(name = null, amount = '') {
+      const portionName = name === null ? t('default_portion_name') : name;
       const unit = document.getElementById('food-unit').value;
       const container = document.getElementById('food-portions-container');
       const row = document.createElement('div');
       row.className = 'entry-row portion-row';
       row.innerHTML = `
         <div class="entry-row-controls">
-          <input type="text" class="portion-name" placeholder="Nombre (ej. Ración)" value="${escapeHTML(name)}" style="flex:1;">
-          <input type="text" class="portion-amount num-input" inputmode="decimal" placeholder="Cant." value="${amount}" style="width:90px;">
+          <input type="text" class="portion-name" placeholder="${escapeHTML(t('ph_portion_name'))}" value="${escapeHTML(portionName)}" style="flex:1;">
+          <input type="text" class="portion-amount num-input" inputmode="decimal" placeholder="${escapeHTML(t('ph_portion_amount'))}" value="${amount}" style="width:90px;">
           <span class="portion-unit-tag muted" style="font-weight:700;">${unit}</span>
-          <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.portion-row').remove()" aria-label="Quitar porción">X</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.portion-row').remove()" aria-label="${escapeHTML(t('btn_remove'))}">X</button>
         </div>
       `;
       container.appendChild(row);
@@ -2099,11 +2739,11 @@
       const fat = parseDecimal(document.getElementById('food-fat').value);
 
       if (!name) {
-        showToast('Introduce el nombre del alimento.');
+        showToast(t('toast_food_name_req'));
         return;
       }
       if ([calories, protein, carbs, fat].some(v => isNaN(v) || v < 0)) {
-        showToast('Completa calorías y macronutrientes con valores válidos.');
+        showToast(t('toast_food_macros_req'));
         return;
       }
 
@@ -2122,7 +2762,7 @@
       });
 
       if (invalidPortion) {
-        showToast('Revisa las porciones habituales: indica nombre y cantidad mayor que 0.');
+        showToast(t('toast_food_portions_invalid'));
         return;
       }
 
@@ -2148,10 +2788,12 @@
 
       await loadAllDataFromDB();
 
-      if (affectedRecipes > 0) {
-        showToast(`Alimento guardado (${affectedRecipes} ${affectedRecipes === 1 ? 'receta actualizada' : 'recetas actualizadas'})`);
+      if (affectedRecipes === 1) {
+        showToast(t('toast_food_saved_recipes_1'));
+      } else if (affectedRecipes > 1) {
+        showToast(t('toast_food_saved_recipes_n', { n: affectedRecipes }));
       } else {
-        showToast('Alimento guardado');
+        showToast(t('toast_food_saved'));
       }
 
       if (state.foodReturnToMeal) {
@@ -2164,20 +2806,20 @@
     function confirmDeleteCurrentFood() {
       if (!state.editingFoodId) return;
       showModal({
-        title: 'Eliminar alimento',
-        body: '¿Seguro que quieres eliminar este alimento del catálogo?\n\nLas comidas y recetas ya guardadas mantendrán sus valores nutricionales históricos intactos.',
+        title: t('modal_delete_food_title'),
+        body: t('modal_delete_food_body'),
         buttons: [
           {
-            label: 'Eliminar alimento',
+            label: t('btn_delete_food'),
             className: 'btn-danger-solid',
             onClick: async () => {
               await dbDelete('foods', state.editingFoodId);
               await loadAllDataFromDB();
-              showToast('Alimento eliminado');
+              showToast(t('toast_food_deleted'));
               navigateTo('foods');
             }
           },
-          { label: 'Cancelar', className: 'btn-secondary' }
+          { label: t('btn_cancel'), className: 'btn-secondary' }
         ]
       });
     }
@@ -2196,9 +2838,8 @@
       if (mealId) {
         const meal = state.meals.find(m => m.id === mealId);
         if (!meal) return;
-        titleEl.textContent = 'Editar comida';
+        titleEl.textContent = t('edit_meal_title');
         state.draftMealItems = meal.items.map(it => {
-          // Combinar porciones guardadas en la instantánea con las del catálogo actual si existen
           const currentCatalog = it.sourceType === 'recipe'
             ? state.recipes.find(r => r.id === it.sourceId)
             : state.foods.find(f => f.id === it.sourceId);
@@ -2210,7 +2851,6 @@
           const baseQty = it.baseQuantity !== undefined ? Number(it.baseQuantity) : Number(it.quantity);
           const mult = it.multiplier !== undefined ? Number(it.multiplier) : 1;
 
-          // Detectar qué índice de porción corresponde a la cantidad base actual
           let matchedIdx = 'custom';
           if (mergedPortions.length > 0) {
             if (it.selectedPortionIndex !== undefined && it.selectedPortionIndex !== 'custom' && mergedPortions[Number(it.selectedPortionIndex)]) {
@@ -2233,7 +2873,7 @@
         document.getElementById('meal-datetime-input').value = toDatetimeLocalValue(new Date(meal.timestamp));
         deleteWrap.style.display = 'block';
       } else {
-        titleEl.textContent = 'Nueva comida';
+        titleEl.textContent = t('new_meal_title');
         state.draftMealItems = [];
         const now = new Date();
         const todayNutri = getNutritionalDate(now);
@@ -2262,10 +2902,11 @@
         return;
       }
       const nutriDate = getNutritionalDate(new Date(val));
-      previewEl.textContent = `Asignada al día nutricional: ${formatDisplayDate(nutriDate)} (corte a las 04:00)`;
+      previewEl.textContent = t('meal_day_preview', { date: formatDisplayDate(nutriDate) });
     }
 
     function renderMealSearchResults() {
+      const locale = state.settings.lang === 'ca' ? 'ca' : 'es';
       const q = normalizeText(document.getElementById('meal-search-input').value);
       const box = document.getElementById('meal-search-results');
 
@@ -2284,12 +2925,12 @@
         .map(r => ({ type: 'recipe', item: r }));
 
       const combined = [...matchedFoods, ...matchedRecipes].sort((a, b) =>
-        a.item.name.localeCompare(b.item.name, 'es')
+        a.item.name.localeCompare(b.item.name, locale)
       );
 
       if (combined.length === 0) {
         box.style.display = 'block';
-        box.innerHTML = `<div class="search-option"><span class="muted">Sin coincidencias en alimentos ni recetas</span></div>`;
+        box.innerHTML = `<div class="search-option"><span class="muted">${t('search_no_matches')}</span></div>`;
         return;
       }
 
@@ -2305,10 +2946,10 @@
           <div class="search-option" onclick="addItemToDraftMeal('${entry.type}', '${it.id}')">
             <div>
               <strong>${escapeHTML(it.name)}</strong>
-              ${entry.type === 'recipe' ? '<span class="badge">Receta</span>' : ''}
+              ${entry.type === 'recipe' ? `<span class="badge">${t('badge_recipe')}</span>` : ''}
               <div class="muted">${round1(per100.calories)} kcal / 100 ${unit}${escapeHTML(defaultPortion)}</div>
             </div>
-            <span style="color:var(--primary); font-weight:700;">+ Añadir</span>
+            <span style="color:var(--primary); font-weight:700;">${t('search_add')}</span>
           </div>
         `;
       }).join('');
@@ -2368,7 +3009,7 @@
     function renderDraftMealItems() {
       const container = document.getElementById('meal-items-container');
       if (state.draftMealItems.length === 0) {
-        container.innerHTML = `<div class="empty-state" style="border:1px dashed var(--border); border-radius:var(--radius-sm);">Busca arriba y selecciona alimentos o recetas para añadirlos.</div>`;
+        container.innerHTML = `<div class="empty-state" style="border:1px dashed var(--border); border-radius:var(--radius-sm);">${t('empty_draft_meal')}</div>`;
         return;
       }
 
@@ -2381,9 +3022,9 @@
           : '';
 
         const portionSelectorHtml = hasPortions
-          ? `<select style="width:auto; max-width:100%; min-height:44px; padding:6px 10px; font-size:13px;" onchange="applyMealItemPortion(${idx}, this.value)" aria-label="Elegir porción de ${escapeHTML(item.name)}">
+          ? `<select style="width:auto; max-width:100%; min-height:44px; padding:6px 10px; font-size:13px;" onchange="applyMealItemPortion(${idx}, this.value)" aria-label="${escapeHTML(item.name)}">
               ${item.portions.map((p, pIdx) => `<option value="${pIdx}" ${selectedIdx === String(pIdx) ? 'selected' : ''}>${escapeHTML(p.name)} (${p.amount} ${item.unit})</option>`).join('')}
-              <option value="custom" ${selectedIdx === 'custom' ? 'selected' : ''}>Cantidad manual (${item.unit})</option>
+              <option value="custom" ${selectedIdx === 'custom' ? 'selected' : ''}>${escapeHTML(t('opt_manual_qty', { unit: item.unit }))}</option>
             </select>`
           : '';
 
@@ -2392,9 +3033,9 @@
             <div class="entry-row-top">
               <div style="font-weight:700;">
                 ${escapeHTML(item.name)}${escapeHTML(portionHint)}
-                ${item.sourceType === 'recipe' ? '<span class="badge">Receta</span>' : ''}
+                ${item.sourceType === 'recipe' ? `<span class="badge">${t('badge_recipe')}</span>` : ''}
               </div>
-              <button type="button" class="btn btn-danger btn-sm" onclick="removeDraftMealItem(${idx})">Quitar</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeDraftMealItem(${idx})">${t('btn_remove')}</button>
             </div>
             <div class="entry-row-controls">
               ${portionSelectorHtml}
@@ -2402,15 +3043,15 @@
                 <input type="text" class="num-input" inputmode="decimal"
                   value="${item.baseQuantity}"
                   oninput="updateDraftMealItemQty(${idx}, this.value)"
-                  aria-label="Cantidad base de ${escapeHTML(item.name)}">
+                  aria-label="${escapeHTML(item.name)}">
                 <span style="font-weight:700;">${item.unit}</span>
               </div>
-              <div class="mult-group" title="Multiplicador de porción o unidad (ej. 5 galletas = ×5)">
+              <div class="mult-group" title="${escapeHTML(t('mult_tooltip'))}">
                 <span class="mult-prefix">×</span>
                 <input type="text" inputmode="decimal"
                   value="${item.multiplier}"
                   oninput="updateDraftMealItemMult(${idx}, this.value)"
-                  aria-label="Multiplicador de ${escapeHTML(item.name)}">
+                  aria-label="× ${escapeHTML(item.name)}">
               </div>
             </div>
           </div>
@@ -2438,7 +3079,6 @@
       const val = parseDecimal(valStr);
       item.baseQuantity = isNaN(val) ? 0 : val;
 
-      // Sincronizar el desplegable con la porción coincidente o marcar como manual sin perder las opciones
       if (item.portions && item.portions.length > 0) {
         const foundIdx = item.portions.findIndex(p => Math.abs(Number(p.amount) - item.baseQuantity) < 0.01);
         item.selectedPortionIndex = foundIdx !== -1 ? String(foundIdx) : 'custom';
@@ -2464,17 +3104,17 @@
 
     async function saveCurrentMeal() {
       if (state.draftMealItems.length === 0) {
-        showToast('Añade al menos un alimento o receta antes de guardar.');
+        showToast(t('toast_meal_empty'));
         return;
       }
 
       for (const item of state.draftMealItems) {
         if (!item.baseQuantity || item.baseQuantity <= 0) {
-          showToast(`Introduce una cantidad válida mayor que 0 para "${item.name}".`);
+          showToast(t('toast_meal_invalid_qty', { name: item.name }));
           return;
         }
         if (!item.multiplier || item.multiplier <= 0) {
-          showToast(`Introduce un multiplicador válido mayor que 0 para "${item.name}".`);
+          showToast(t('toast_meal_invalid_mult', { name: item.name }));
           return;
         }
       }
@@ -2482,7 +3122,7 @@
       const dtVal = document.getElementById('meal-datetime-input').value;
       const timestampDate = dtVal ? new Date(dtVal) : new Date();
       if (isNaN(timestampDate.getTime())) {
-        showToast('La fecha y hora seleccionadas no son válidas.');
+        showToast(t('toast_invalid_datetime'));
         return;
       }
 
@@ -2539,27 +3179,27 @@
       await dbPut('meals', mealObj);
       await loadAllDataFromDB();
       state.selectedHomeDate = nutritionalDate;
-      showToast('Comida guardada');
+      showToast(t('toast_meal_saved'));
       navigateTo('home');
     }
 
     function confirmDeleteCurrentMeal() {
       if (!state.editingMealId) return;
       showModal({
-        title: 'Eliminar comida',
-        body: '¿Seguro que deseas eliminar esta comida registrada? Esta acción no se puede deshacer.',
+        title: t('modal_delete_meal_title'),
+        body: t('modal_delete_meal_body'),
         buttons: [
           {
-            label: 'Eliminar comida',
+            label: t('btn_delete_meal'),
             className: 'btn-danger-solid',
             onClick: async () => {
               await dbDelete('meals', state.editingMealId);
               await loadAllDataFromDB();
-              showToast('Comida eliminada');
+              showToast(t('toast_meal_deleted'));
               navigateTo('home');
             }
           },
-          { label: 'Cancelar', className: 'btn-secondary' }
+          { label: t('btn_cancel'), className: 'btn-secondary' }
         ]
       });
     }
@@ -2568,14 +3208,15 @@
     // 9. PLATOS COMPUESTOS Y RECETAS
     // =========================================================================
     function renderRecipesList() {
+      const locale = state.settings.lang === 'ca' ? 'ca' : 'es';
       const q = normalizeText(document.getElementById('recipes-search-input').value);
       const filtered = state.recipes
         .filter(r => !q || normalizeText(r.name).includes(q))
-        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        .sort((a, b) => a.name.localeCompare(b.name, locale));
 
       const container = document.getElementById('recipes-list');
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="card empty-state">No hay recetas guardadas. Pulsa "+ Nueva receta" para crear una.</div>`;
+        container.innerHTML = `<div class="card empty-state">${t('empty_recipes_list')}</div>`;
         return;
       }
 
@@ -2584,7 +3225,7 @@
           <div class="list-item clickable" onclick="openRecipeEditor('${r.id}')">
             <div class="list-item-main">
               <div class="list-item-title">${escapeHTML(r.name)}</div>
-              <div class="list-item-sub">Peso final: ${r.finalWeight} g · Por 100 g: <strong>${round1(r.per100g.calories)} kcal</strong> · P: ${round1(r.per100g.protein)}g · C: ${round1(r.per100g.carbs)}g · G: ${round1(r.per100g.fat)}g</div>
+              <div class="list-item-sub">${t('recipe_list_sub', { weight: r.finalWeight })} <strong>${round1(r.per100g.calories)} kcal</strong> · P: ${round1(r.per100g.protein)}g · C: ${round1(r.per100g.carbs)}g · G: ${round1(r.per100g.fat)}g</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
@@ -2605,7 +3246,7 @@
       if (recipeId) {
         const recipe = state.recipes.find(r => r.id === recipeId);
         if (!recipe) return;
-        titleEl.textContent = 'Editar receta';
+        titleEl.textContent = t('edit_recipe_title');
         document.getElementById('recipe-name').value = recipe.name;
         document.getElementById('recipe-final-weight').value = recipe.finalWeight;
         state.draftRecipeIngredients = recipe.ingredients.map(ing => ({ ...ing }));
@@ -2613,7 +3254,7 @@
         deleteWrap.style.display = 'block';
         recalcBtn.style.display = 'inline-flex';
       } else {
-        titleEl.textContent = 'Nueva receta';
+        titleEl.textContent = t('new_recipe_title');
         document.getElementById('recipe-name').value = '';
         document.getElementById('recipe-final-weight').value = '';
         state.draftRecipeIngredients = [];
@@ -2648,10 +3289,11 @@
       });
       renderDraftRecipeIngredients();
       renderRecipeNutritionPreview();
-      showToast(updatedCount > 0 ? 'Ingredientes actualizados desde catálogo' : 'No se encontraron cambios en el catálogo');
+      showToast(updatedCount > 0 ? t('toast_recalc_ok') : t('toast_recalc_none'));
     }
 
     function renderRecipeIngredientSearch() {
+      const locale = state.settings.lang === 'ca' ? 'ca' : 'es';
       const q = normalizeText(document.getElementById('recipe-ing-search').value);
       const box = document.getElementById('recipe-ing-search-results');
 
@@ -2663,11 +3305,11 @@
 
       const matches = state.foods
         .filter(f => normalizeText(f.name).includes(q))
-        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        .sort((a, b) => a.name.localeCompare(b.name, locale));
 
       if (matches.length === 0) {
         box.style.display = 'block';
-        box.innerHTML = `<div class="search-option"><span class="muted">No hay alimentos que coincidan</span></div>`;
+        box.innerHTML = `<div class="search-option"><span class="muted">${t('search_no_foods')}</span></div>`;
         return;
       }
 
@@ -2678,7 +3320,7 @@
             <strong>${escapeHTML(f.name)}</strong>
             <div class="muted">${f.calories} kcal / 100 ${f.unit}</div>
           </div>
-          <span style="color:var(--primary); font-weight:700;">+ Añadir</span>
+          <span style="color:var(--primary); font-weight:700;">${t('search_add')}</span>
         </div>
       `).join('');
     }
@@ -2711,7 +3353,7 @@
     function renderDraftRecipeIngredients() {
       const container = document.getElementById('recipe-ingredients-container');
       if (state.draftRecipeIngredients.length === 0) {
-        container.innerHTML = `<div class="empty-state" style="border:1px dashed var(--border); border-radius:var(--radius-sm);">Busca alimentos del catálogo para añadirlos como ingredientes.</div>`;
+        container.innerHTML = `<div class="empty-state" style="border:1px dashed var(--border); border-radius:var(--radius-sm);">${t('empty_recipe_ingredients')}</div>`;
         return;
       }
 
@@ -2719,7 +3361,7 @@
         <div class="entry-row">
           <div class="entry-row-top">
             <div style="font-weight:700;">${escapeHTML(ing.name)}</div>
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeRecipeIngredient(${idx})">Quitar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeRecipeIngredient(${idx})">${t('btn_remove')}</button>
           </div>
           <div class="entry-row-controls">
             <input type="text" class="num-input" inputmode="decimal"
@@ -2775,26 +3417,35 @@
 
     function renderRecipeNutritionPreview() {
       const { totals, per100g, finalWeight } = calculateRecipeNutrients();
-      document.getElementById('recipe-preview-total').textContent =
-        `Total plato: ${round1(totals.calories)} kcal | P: ${round1(totals.protein)} g | C: ${round1(totals.carbs)} g | G: ${round1(totals.fat)} g`;
+      document.getElementById('recipe-preview-total').textContent = t('recipe_total_line', {
+        cal: round1(totals.calories),
+        pro: round1(totals.protein),
+        car: round1(totals.carbs),
+        fat: round1(totals.fat)
+      });
 
       if (finalWeight > 0) {
-        document.getElementById('recipe-preview-100g').textContent =
-          `Por 100 g (peso final ${finalWeight} g): ${round1(per100g.calories)} kcal | P: ${round1(per100g.protein)} g | C: ${round1(per100g.carbs)} g | G: ${round1(per100g.fat)} g`;
+        document.getElementById('recipe-preview-100g').textContent = t('recipe_100g_line', {
+          weight: finalWeight,
+          cal: round1(per100g.calories),
+          pro: round1(per100g.protein),
+          car: round1(per100g.carbs),
+          fat: round1(per100g.fat)
+        });
       } else {
-        document.getElementById('recipe-preview-100g').textContent =
-          `Por 100 g: introduce un peso final real mayor que 0 g`;
+        document.getElementById('recipe-preview-100g').textContent = t('recipe_100g_empty');
       }
     }
 
-    function addRecipePortionRow(name = 'Ración', amount = '') {
+    function addRecipePortionRow(name = null, amount = '') {
+      const portionName = name === null ? t('default_portion_name') : name;
       const container = document.getElementById('recipe-portions-container');
       const row = document.createElement('div');
       row.className = 'entry-row recipe-portion-row';
       row.innerHTML = `
         <div class="entry-row-controls">
-          <input type="text" class="portion-name" placeholder="Nombre (ej. Ración)" value="${escapeHTML(name)}" style="flex:1;">
-          <input type="text" class="portion-amount num-input" inputmode="decimal" placeholder="Gramos" value="${amount}" style="width:90px;">
+          <input type="text" class="portion-name" placeholder="${escapeHTML(t('ph_portion_name'))}" value="${escapeHTML(portionName)}" style="flex:1;">
+          <input type="text" class="portion-amount num-input" inputmode="decimal" placeholder="${escapeHTML(t('ph_grams'))}" value="${amount}" style="width:90px;">
           <span class="muted" style="font-weight:700;">g</span>
           <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.recipe-portion-row').remove()">X</button>
         </div>
@@ -2805,23 +3456,23 @@
     async function saveRecipe() {
       const name = document.getElementById('recipe-name').value.trim();
       if (!name) {
-        showToast('Introduce el nombre de la receta.');
+        showToast(t('toast_recipe_name_req'));
         return;
       }
       if (state.draftRecipeIngredients.length === 0) {
-        showToast('Añade al menos un ingrediente a la receta.');
+        showToast(t('toast_recipe_ing_req'));
         return;
       }
       for (const ing of state.draftRecipeIngredients) {
         if (!ing.quantity || ing.quantity <= 0) {
-          showToast(`Indica una cantidad mayor que 0 para "${ing.name}".`);
+          showToast(t('toast_recipe_ing_qty', { name: ing.name }));
           return;
         }
       }
 
       const { totals, per100g, finalWeight } = calculateRecipeNutrients();
       if (!finalWeight || finalWeight <= 0) {
-        showToast('El peso final real del plato preparado debe ser mayor que 0 g.');
+        showToast(t('toast_recipe_weight_req'));
         return;
       }
 
@@ -2840,7 +3491,7 @@
       });
 
       if (invalidPortion) {
-        showToast('Revisa las porciones habituales de la receta.');
+        showToast(t('toast_recipe_portions_invalid'));
         return;
       }
 
@@ -2863,27 +3514,27 @@
 
       await dbPut('recipes', recipeObj);
       await loadAllDataFromDB();
-      showToast('Receta guardada');
+      showToast(t('toast_recipe_saved'));
       navigateTo('recipes');
     }
 
     function confirmDeleteCurrentRecipe() {
       if (!state.editingRecipeId) return;
       showModal({
-        title: 'Eliminar receta',
-        body: '¿Seguro que deseas eliminar esta receta? Las comidas históricas que la hayan utilizado conservarán sus datos originales.',
+        title: t('modal_delete_recipe_title'),
+        body: t('modal_delete_recipe_body'),
         buttons: [
           {
-            label: 'Eliminar receta',
+            label: t('btn_delete_recipe'),
             className: 'btn-danger-solid',
             onClick: async () => {
               await dbDelete('recipes', state.editingRecipeId);
               await loadAllDataFromDB();
-              showToast('Receta eliminada');
+              showToast(t('toast_recipe_deleted'));
               navigateTo('recipes');
             }
           },
-          { label: 'Cancelar', className: 'btn-secondary' }
+          { label: t('btn_cancel'), className: 'btn-secondary' }
         ]
       });
     }
@@ -2893,10 +3544,12 @@
     // =========================================================================
     function renderWeightView() {
       if (!state.editingWeightId) {
-        document.getElementById('weight-form-title').textContent = 'Registrar peso';
+        document.getElementById('weight-form-title').textContent = t('weight_form_new');
         document.getElementById('btn-cancel-weight-edit').style.display = 'none';
         document.getElementById('weight-val-input').value = '';
         document.getElementById('weight-date-input').value = getTodayCalendarYMD();
+      } else {
+        document.getElementById('weight-form-title').textContent = t('weight_form_edit');
       }
 
       const sortedAsc = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
@@ -2910,7 +3563,7 @@
       const sortedDesc = [...sortedAsc].reverse();
       const listEl = document.getElementById('weight-history-list');
       if (sortedDesc.length === 0) {
-        listEl.innerHTML = `<div class="card empty-state">Aún no hay registros de peso.</div>`;
+        listEl.innerHTML = `<div class="card empty-state">${t('empty_weight_history')}</div>`;
         return;
       }
 
@@ -2921,8 +3574,8 @@
             <div class="list-item-sub">${w.date}</div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="startWeightEdit('${w.id}')">Editar</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteWeight('${w.id}')">Borrar</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="startWeightEdit('${w.id}')">${t('btn_edit')}</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteWeight('${w.id}')">${t('btn_erase')}</button>
           </div>
         </div>
       `).join('');
@@ -2932,7 +3585,7 @@
       const item = state.weights.find(w => w.id === weightId);
       if (!item) return;
       state.editingWeightId = weightId;
-      document.getElementById('weight-form-title').textContent = 'Editar registro de peso';
+      document.getElementById('weight-form-title').textContent = t('weight_form_edit');
       document.getElementById('btn-cancel-weight-edit').style.display = 'inline-flex';
       document.getElementById('weight-val-input').value = item.weight;
       document.getElementById('weight-date-input').value = item.date;
@@ -2949,11 +3602,11 @@
       const dateVal = document.getElementById('weight-date-input').value;
 
       if (isNaN(weightVal) || weightVal <= 0 || weightVal > 500) {
-        showToast('Introduce un peso válido en kilogramos.');
+        showToast(t('toast_weight_invalid'));
         return;
       }
       if (!dateVal) {
-        showToast('Selecciona una fecha válida.');
+        showToast(t('toast_date_invalid'));
         return;
       }
 
@@ -2967,27 +3620,27 @@
       await dbPut('weights', obj);
       await loadAllDataFromDB();
       state.editingWeightId = null;
-      showToast('Peso guardado');
+      showToast(t('toast_weight_saved'));
       renderWeightView();
     }
 
     function confirmDeleteWeight(weightId) {
       showModal({
-        title: 'Eliminar registro de peso',
-        body: '¿Seguro que deseas eliminar este registro del historial?',
+        title: t('modal_delete_weight_title'),
+        body: t('modal_delete_weight_body'),
         buttons: [
           {
-            label: 'Eliminar',
+            label: t('btn_delete'),
             className: 'btn-danger-solid',
             onClick: async () => {
               await dbDelete('weights', weightId);
               await loadAllDataFromDB();
               if (state.editingWeightId === weightId) state.editingWeightId = null;
-              showToast('Registro eliminado');
+              showToast(t('toast_weight_deleted'));
               renderWeightView();
             }
           },
-          { label: 'Cancelar', className: 'btn-secondary' }
+          { label: t('btn_cancel'), className: 'btn-secondary' }
         ]
       });
     }
@@ -3038,31 +3691,31 @@
 
       const chartsConfig = [
         {
-          title: 'Peso corporal (kg)',
+          title: t('chart_weight_title'),
           unit: 'kg',
           color: 'var(--primary)',
           points: filteredWeights
         },
         {
-          title: 'Calorías diarias (kcal)',
+          title: t('chart_cal_title'),
           unit: 'kcal',
           color: 'var(--cal-color)',
           points: filteredNutrition.map(d => ({ date: d.date, value: roundInt(d.calories) }))
         },
         {
-          title: 'Proteínas diarias (g)',
+          title: t('chart_pro_title'),
           unit: 'g',
           color: 'var(--pro-color)',
           points: filteredNutrition.map(d => ({ date: d.date, value: round1(d.protein) }))
         },
         {
-          title: 'Carbohidratos diarios (g)',
+          title: t('chart_car_title'),
           unit: 'g',
           color: 'var(--car-color)',
           points: filteredNutrition.map(d => ({ date: d.date, value: round1(d.carbs) }))
         },
         {
-          title: 'Grasas diarias (g)',
+          title: t('chart_fat_title'),
           unit: 'g',
           color: 'var(--fat-color)',
           points: filteredNutrition.map(d => ({ date: d.date, value: round1(d.fat) }))
@@ -3074,9 +3727,10 @@
         const avg = count > 0
           ? round1(cfg.points.reduce((acc, p) => acc + p.value, 0) / count)
           : null;
+        const daysLabel = count === 1 ? t('day_with_data') : t('days_with_data');
         const subtitle = count > 0
-          ? `Promedio: ${avg} ${cfg.unit} (${count} ${count === 1 ? 'día con datos' : 'días con datos'})`
-          : 'Sin registros en este periodo';
+          ? t('stats_avg_line', { avg, unit: cfg.unit, count, daysLabel })
+          : t('stats_no_records');
 
         return `
           <div class="card">
@@ -3094,7 +3748,7 @@
 
     function buildLineChartSVG(points, unit, strokeColor) {
       if (!points || points.length === 0) {
-        return `<div class="empty-state" style="padding:18px 8px;">No hay datos suficientes para dibujar la gráfica.</div>`;
+        return `<div class="empty-state" style="padding:18px 8px;">${t('chart_not_enough_data')}</div>`;
       }
 
       const width = 560;
@@ -3157,8 +3811,18 @@
     }
 
     // =========================================================================
-    // 12. AJUSTES, TEMA PERSISTENTE Y COPIAS DE SEGURIDAD JSON
+    // 12. AJUSTES, IDIOMA, TEMA PERSISTENTE Y COPIAS DE SEGURIDAD JSON
     // =========================================================================
+    async function setLanguage(lang) {
+      if (lang !== 'es' && lang !== 'ca') return;
+      state.settings.lang = lang;
+      applyTranslations();
+      await persistSettings();
+      if (state.currentView === 'settings') renderSettingsView();
+      if (state.currentView === 'home') renderHome();
+      showToast(t('toast_lang_changed'));
+    }
+
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
@@ -3170,7 +3834,6 @@
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#111827' : '#0d9488');
 
-      // Sincronizar botón rápido de la cabecera
       const sunIcon = document.getElementById('icon-theme-sun');
       const moonIcon = document.getElementById('icon-theme-moon');
       if (sunIcon && moonIcon) {
@@ -3178,7 +3841,6 @@
         moonIcon.style.display = isDark ? 'none' : 'block';
       }
 
-      // Sincronizar botones en Ajustes
       const lightBtn = document.getElementById('theme-light-btn');
       const darkBtn = document.getElementById('theme-dark-btn');
       if (lightBtn && darkBtn) {
@@ -3191,7 +3853,7 @@
       state.settings.theme = theme;
       applyTheme(theme);
       await persistSettings();
-      showToast(theme === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
+      showToast(theme === 'dark' ? t('toast_theme_dark') : t('toast_theme_light'));
     }
 
     async function toggleQuickTheme() {
@@ -3200,6 +3862,7 @@
     }
 
     function renderSettingsView() {
+      applyTranslations();
       applyTheme(state.settings.theme);
       const g = state.settings.goals;
       document.getElementById('goal-cal').value = g.calories;
@@ -3223,7 +3886,7 @@
       const fat = parseDecimal(document.getElementById('goal-fat').value);
 
       if (isNaN(calories) || calories <= 0 || [protein, carbs, fat].some(v => isNaN(v) || v < 0)) {
-        showToast('Introduce objetivos nutricionales válidos.');
+        showToast(t('toast_goals_invalid'));
         return;
       }
 
@@ -3235,7 +3898,7 @@
       };
 
       await persistSettings();
-      showToast('Objetivos nutricionales guardados');
+      showToast(t('toast_goals_saved'));
     }
 
     function readProfileInputs() {
@@ -3252,7 +3915,7 @@
     async function saveProfileOnly() {
       state.settings.profile = readProfileInputs();
       await persistSettings();
-      showToast('Datos personales guardados');
+      showToast(t('toast_profile_saved'));
     }
 
     async function calculateIndicativeGoals() {
@@ -3263,7 +3926,7 @@
       const activity = parseDecimal(prof.activity);
 
       if ([age, height, weight].some(v => isNaN(v) || v <= 0)) {
-        showToast('Completa edad, altura y peso de referencia para calcular la estimación.');
+        showToast(t('toast_profile_incomplete'));
         return;
       }
 
@@ -3283,11 +3946,16 @@
       const estCarbs = roundInt(remainingCal / 4);
 
       showModal({
-        title: 'Estimación orientativa calculada',
-        body: `Valores orientativos (no son recomendación médica):\n\n• Calorías: ${estCalories} kcal\n• Proteínas: ${estProtein} g\n• Carbohidratos: ${estCarbs} g\n• Grasas: ${estFat} g\n\n¿Deseas reemplazar tus objetivos actuales por estos valores?`,
+        title: t('modal_calc_title'),
+        body: t('modal_calc_body', {
+          cal: estCalories,
+          pro: estProtein,
+          car: estCarbs,
+          fat: estFat
+        }),
         buttons: [
           {
-            label: 'Aplicar y guardar estos objetivos',
+            label: t('btn_apply_goals'),
             className: 'btn-primary',
             onClick: async () => {
               state.settings.goals = {
@@ -3298,10 +3966,10 @@
               };
               await persistSettings();
               renderSettingsView();
-              showToast('Objetivos actualizados');
+              showToast(t('toast_goals_updated'));
             }
           },
-          { label: 'Mantener mis objetivos actuales', className: 'btn-secondary' }
+          { label: t('btn_keep_goals'), className: 'btn-secondary' }
         ]
       });
     }
@@ -3332,7 +4000,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Copia de seguridad descargada');
+      showToast(t('toast_backup_downloaded'));
     }
 
     function handleImportFileSelected(event) {
@@ -3346,43 +4014,41 @@
           const parsed = JSON.parse(reader.result);
           if (!validateBackupPayload(parsed)) {
             showModal({
-              title: 'Archivo no compatible',
-              body: 'El archivo seleccionado no es una copia de seguridad válida de NutriTrack o está dañado.\n\nNo se ha modificado ningún dato actual.',
-              buttons: [{ label: 'Entendido', className: 'btn-primary' }]
+              title: t('modal_invalid_file_title'),
+              body: t('modal_invalid_file_body'),
+              buttons: [{ label: t('btn_understood'), className: 'btn-primary' }]
             });
             return;
           }
 
           const d = parsed.data;
-          const summary = [
-            `• Alimentos: ${d.foods.length}`,
-            `• Recetas: ${d.recipes.length}`,
-            `• Comidas registradas: ${d.meals.length}`,
-            `• Registros de peso: ${d.weights.length}`
-          ].join('\n');
-
           showModal({
-            title: 'Importar copia de seguridad',
-            body: `Archivo verificado correctamente:\n${summary}\n\nElige cómo quieres importar:\n• Reemplazar: borra los datos actuales de este dispositivo y restaura exactamente la copia.\n• Combinar: mantiene tus datos actuales y añade o actualiza los registros de la copia.`,
+            title: t('modal_import_title'),
+            body: t('modal_import_body', {
+              foods: d.foods.length,
+              recipes: d.recipes.length,
+              meals: d.meals.length,
+              weights: d.weights.length
+            }),
             buttons: [
               {
-                label: 'Reemplazar datos actuales',
+                label: t('btn_replace_data'),
                 className: 'btn-danger-solid',
                 onClick: () => executeBackupImport(d, 'replace')
               },
               {
-                label: 'Combinar con datos actuales',
+                label: t('btn_merge_data'),
                 className: 'btn-primary',
                 onClick: () => executeBackupImport(d, 'merge')
               },
-              { label: 'Cancelar', className: 'btn-secondary' }
+              { label: t('btn_cancel'), className: 'btn-secondary' }
             ]
           });
         } catch (err) {
           showModal({
-            title: 'Error de lectura',
-            body: 'El archivo JSON está dañado o tiene un formato incorrecto. Tus datos actuales permanecen intactos.',
-            buttons: [{ label: 'Cerrar', className: 'btn-primary' }]
+            title: t('modal_read_error_title'),
+            body: t('modal_read_error_body'),
+            buttons: [{ label: t('btn_close'), className: 'btn-primary' }]
           });
         }
       };
@@ -3426,26 +4092,33 @@
         }
 
         if (mode === 'replace' && backupData.settings) {
-          await dbPut('settings', { key: 'main', value: backupData.settings });
+          const importedSettings = {
+            lang: backupData.settings.lang === 'ca' ? 'ca' : 'es',
+            theme: backupData.settings.theme === 'dark' ? 'dark' : 'light',
+            goals: Object.assign({ calories: 2000, protein: 140, carbs: 220, fat: 65 }, backupData.settings.goals || {}),
+            profile: Object.assign({ age: '', height: '', weight: '', sex: 'male', activity: '1.55', goalType: 'maintain' }, backupData.settings.profile || {})
+          };
+          await dbPut('settings', { key: 'main', value: importedSettings });
         }
 
         await loadAllDataFromDB();
+        applyTranslations();
         applyTheme(state.settings.theme);
         renderSettingsView();
-        showToast(mode === 'replace' ? 'Copia restaurada por completo' : 'Datos combinados correctamente');
+        showToast(mode === 'replace' ? t('toast_backup_restored') : t('toast_backup_merged'));
       } catch (err) {
         console.error('Error durante la importación:', err);
-        showToast('Ocurrió un error al importar los datos.');
+        showToast(t('toast_import_error'));
       }
     }
 
     function confirmClearProgress() {
       showModal({
-        title: 'Borrar progreso',
-        body: 'Se eliminarán todas las comidas registradas y todo el historial de peso.\n\nSe conservarán tu catálogo de alimentos, tus platos/recetas y tus objetivos.\n\nEsta acción no se puede deshacer. ¿Deseas continuar?',
+        title: t('modal_clear_progress_title'),
+        body: t('modal_clear_progress_body'),
         buttons: [
           {
-            label: 'Sí, borrar progreso',
+            label: t('btn_confirm_clear_progress'),
             className: 'btn-danger-solid',
             onClick: async () => {
               await Promise.all([
@@ -3458,21 +4131,21 @@
               state.selectedHomeDate = getNutritionalDate(new Date());
               await loadAllDataFromDB();
               renderSettingsView();
-              showToast('Progreso eliminado (alimentos y recetas conservados)');
+              showToast(t('toast_progress_cleared'));
             }
           },
-          { label: 'Cancelar', className: 'btn-secondary' }
+          { label: t('btn_cancel'), className: 'btn-secondary' }
         ]
       });
     }
 
     function confirmClearAllData() {
       showModal({
-        title: 'Borrar todo',
-        body: 'ATENCIÓN: Se eliminarán TODOS los datos de la aplicación:\n• Comidas registradas\n• Historial de peso\n• Catálogo de alimentos\n• Platos compuestos y recetas\n\nEsta acción es irreversible. ¿Seguro que quieres borrarlo todo?',
+        title: t('modal_clear_all_title'),
+        body: t('modal_clear_all_body'),
         buttons: [
           {
-            label: 'Sí, borrar todo',
+            label: t('btn_confirm_clear_all'),
             className: 'btn-danger-solid',
             onClick: async () => {
               await Promise.all([
@@ -3493,10 +4166,10 @@
               await persistSettings();
               await loadAllDataFromDB();
               renderSettingsView();
-              showToast('Todos los datos han sido eliminados');
+              showToast(t('toast_all_cleared'));
             }
           },
-          { label: 'Cancelar', className: 'btn-secondary' }
+          { label: t('btn_cancel'), className: 'btn-secondary' }
         ]
       });
     }
